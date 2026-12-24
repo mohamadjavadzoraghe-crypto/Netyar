@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت | نت‌یار</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f4f7fc;color:#17233c;padding:24px}
+.wrap{max-width:1050px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.top a{color:#2458bc;text-decoration:none;font-weight:700}
+.card{background:#fff;border:1px solid #e4eaf3;border-radius:16px;padding:18px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;border-bottom:1px solid #edf2f7;text-align:right;vertical-align:top}
+th{background:#f8fafc;font-weight:700}
+select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1}
+button{cursor:pointer;background:#2458bc;color:#fff;border:0;font-weight:700}
+.btn-danger{background:#dc2626}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.empty{text-align:center;padding:28px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>مدیریت سفارش‌های نت‌یار</h1>
+    <a href="index.html">← بازگشت به صفحه اصلی</a>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <button onclick="render()">به‌روزرسانی</button>
+      <button class="btn-danger" onclick="clearAll()">پاک کردن همه سفارش‌ها</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>نام</th>
+          <th>تماس</th>
+          <th>خدمت</th>
+          <th>توضیحات</th>
+          <th>تاریخ</th>
+          <th>وضعیت</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const KEY = 'netyar_orders';
+const STATUSES = ['در انتظار بررسی', 'در حال انجام', 'تکمیل شده', 'لغو شده'];
+
+function getOrders() {
+  return JSON.parse(localStorage.getItem(KEY) || '[]');
+}
+
+function saveOrders(list) {
+  localStorage.setItem(KEY, JSON.stringify(list));
+}
+
+function escapeHtml(s = '') {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function render() {
+  const orders = getOrders();
+  const tbody = document.getElementById('rows');
+  if (!orders.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">هنوز سفارشی ثبت نشده است.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = orders.map((o, i) => `
+    <tr>
+      <td><strong>${escapeHtml(o.code)}</strong></td>
+      <td>${escapeHtml(o.name)}</td>
+      <td>${escapeHtml(o.phone)}</td>
+      <td>${escapeHtml(o.service)}</td>
+      <td>${escapeHtml(o.description || '-')}</td>
+      <td>${escapeHtml(o.date || '-')}</td>
+      <td>
+        <select onchange="changeStatus(${i}, this.value)">
+          ${STATUSES.map(st => `<option ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+        </select>
+      </td>
+      <td><button class="btn-danger" onclick="removeOrder(${i})">حذف</button></td>
+    </tr>
+  `).join('');
+}
+
+function changeStatus(index, status) {
+  const orders = getOrders();
+  if (!orders[index]) return;
+  orders[index].status = status;
+  saveOrders(orders);
+}
+
+function removeOrder(index) {
+  const orders = getOrders();
+  orders.splice(index, 1);
+  saveOrders(orders);
+  render();
+}
+
+function clearAll() {
+  if (!confirm('همه سفارش‌ها حذف شوند؟')) return;
+  localStorage.removeItem(KEY);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
