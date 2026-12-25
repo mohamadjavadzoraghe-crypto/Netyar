@@ -1,32 +1,93 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>پنل مدیریت نت‌یار</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت نتیار</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.7; }
-    .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 20px; }
-    input, select, textarea, button {
-      width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px;
-      border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-family: inherit;
+    body {
+      font-family: Tahoma, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
     }
-    button { background: #38bdf8; color: #082f49; font-weight: 700; border: none; cursor: pointer; }
-    .btn-sm { width: auto; padding: 6px 12px; margin-top: 0; font-size: 13px; }
-    .btn-danger { background: #ef4444; color: #fff; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: right; vertical-align: top; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    a { color: #38bdf8; text-decoration: none; }
-    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #064e3b; color: #ecfdf5; display: none; }
-    .err { background: #7f1d1d; color: #fef2f2; }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-family: inherit;
+    }
+    input, textarea {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .err {
+      background: #7f1d1d;
+      color: #fef2f2;
+    }
+    .ok {
+      background: #14532d;
+      color: #f0fdf4;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #334155;
+      padding: 8px;
+      text-align: right;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>پنل مدیریت نت‌یار</h1>
+      <h1>پنل مدیریت نتیار</h1>
       <a href="./index.html">بازگشت به سایت</a>
     </div>
 
@@ -39,12 +100,12 @@
       <div id="loginMsg" class="msg err"></div>
     </div>
 
-    <div id="panelBox" style="display:none;">
+    <div id="panelBox" style="display: none;">
       <div class="card">
         <h2>افزودن خدمت جدید</h2>
         <form id="serviceForm">
           <input id="srvTitle" placeholder="عنوان خدمت" required />
-          <input id="srvPrice" placeholder="قیمت (مثلاً 250,000 تومان یا توافقی)" />
+          <input id="srvPrice" placeholder="قیمت (مثلاً 250,000 تومان یا توافقی)" required />
           <textarea id="srvDesc" rows="2" placeholder="توضیحات کوتاه"></textarea>
           <button type="submit">ثبت خدمت</button>
         </form>
@@ -52,23 +113,19 @@
       </div>
 
       <div class="card">
-        <h2>خدمات ثبت‌شده</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr><th>عنوان</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr>
-            </thead>
-            <tbody id="servicesBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
         <h2>سفارش‌ها</h2>
-        <div style="overflow-x:auto;">
+        <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>کد پیگیری</th><th>خدمت</th><th>مشتری</th><th>تماس</th><th>توضیحات</th><th>وضعیت</th><th>حذف</th></tr>
+              <tr>
+                <th>کد پیگیری</th>
+                <th>خدمت</th>
+                <th>مشتری</th>
+                <th>تماس</th>
+                <th>توضیحات</th>
+                <th>وضعیت</th>
+                <th>حذف</th>
+              </tr>
             </thead>
             <tbody id="ordersBody"></tbody>
           </table>
@@ -84,21 +141,74 @@
     const ADMIN_PASS = "1387m1387";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const loginForm = document.getElementById("loginForm");
+    const passInput = document.getElementById("passInput");
     const loginBox = document.getElementById("loginBox");
     const panelBox = document.getElementById("panelBox");
     const loginMsg = document.getElementById("loginMsg");
 
     function showMsg(el, text, isErr = false) {
       el.textContent = text;
-      el.className = isErr ? "msg err" : "msg";
+      el.className = isErr ? "msg err" : "msg ok";
       el.style.display = "block";
     }
 
     function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
     }
 
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
+    loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = document.getElementById("passInput").value;
-      if (val !==
+      const val = passInput.value.trim();
+
+      if (val !== ADMIN_PASS) {
+        showMsg(loginMsg, "رمز اشتباه است.", true);
+        return;
+      }
+
+      loginMsg.textContent = "";
+      loginMsg.style.display = "none";
+      loginBox.style.display = "none";
+      panelBox.style.display = "block";
+
+      if (typeof loadServices === "function") loadServices();
+      if (typeof loadOrders === "function") loadOrders();
+    });
+
+    async function loadServices() {
+      const { error } = await sb.from("services").select("*").limit(1);
+      if (error) console.error("loadServices:", error.message);
+    }
+
+    async function loadOrders() {
+      const tbody = document.getElementById("ordersBody");
+      const { data, error } = await sb.from("orders").select("*");
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="7">خطا در دریافت سفارش‌ها</td></tr>`;
+        return;
+      }
+      if (!data || !data.length) {
+        tbody.innerHTML = `<tr><td colspan="7">سفارشی ثبت نشده است.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map((o) => `
+        <tr>
+          <td>${escapeHtml(o.tracking_code ?? o.id ?? "-")}</td>
+          <td>${escapeHtml(o.service_title ?? "-")}</td>
+          <td>${escapeHtml(o.customer_name ?? "-")}</td>
+          <td>${escapeHtml(o.phone ?? "-")}</td>
+          <td>${escapeHtml(o.notes ?? "-")}</td>
+          <td>${escapeHtml(o.status ?? "-")}</td>
+          <td>-</td>
+        </tr>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
