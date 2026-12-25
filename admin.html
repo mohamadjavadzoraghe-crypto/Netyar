@@ -3,73 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پنل مدیریت نتیار</title>
+  <title>پنل مدیریت | نتیار</title>
   <style>
-    body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
-    .top a { color: #38bdf8; text-decoration: none; }
-    .card { background: #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
-    input, textarea, select, button { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; font-family: inherit; }
-    input, textarea, select { background: #0f172a; color: #f8fafc; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
-    .btn-del { background: #dc2626; padding: 6px 10px; margin-top: 0; }
-    .msg { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; }
-    .err { background: #7f1d1d; color: #fef2f2; }
-    .ok { background: #14532d; color: #f0fdf4; }
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      justify-content: space-between; align-items: center;
+      padding: 14px 18px; border: 1px solid var(--border);
+      border-radius: 16px; background: var(--card); margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); text-decoration: none;
+      cursor: pointer; font-family: inherit; font-size: 13px;
+    }
+    .btn.primary { background: var(--accent); color: #06121f; border: none; font-weight: bold; }
+    .btn.ok { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .btn.err { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    }
+    .box h2 { margin: 0 0 14px; font-size: 18px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-family: inherit;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 8px; border-bottom: 1px solid var(--border);
+      text-align: right; vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: normal; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #334155; padding: 8px; text-align: right; font-size: 13px; }
+    .status-note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    #panel { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top">
-      <h1>پنل مدیریت نتیار</h1>
-      <a href="./index.html">بازگشت به سایت</a>
-    </div>
+    <header>
+      <strong>پنل مدیریت نتیار</strong>
+      <div class="actions">
+        <a class="btn" href="index.html">مشاهده سایت</a>
+        <button class="btn err" id="logoutBtn" type="button" style="display:none;">خروج</button>
+      </div>
+    </header>
 
-    <div id="loginBox" class="card">
+    <section class="box" id="loginBox" style="max-width:420px;margin:40px auto;">
       <h2>ورود مدیر</h2>
       <form id="loginForm">
-        <input id="passInput" type="password" placeholder="رمز عبور مدیریت" required />
-        <button type="submit">ورود</button>
+        <input id="passInput" type="password" required placeholder="رمز ورود را وارد کنید" />
+        <button class="btn primary" type="submit" style="width:100%;margin-top:12px;">ورود</button>
       </form>
-      <div id="loginMsg" class="msg err"></div>
-    </div>
+      <div class="status-note" id="loginMsg"></div>
+    </section>
 
-    <div id="panelBox" style="display: none;">
-      <div class="card">
+    <main id="panel">
+      <section class="box">
         <h2>افزودن خدمت جدید</h2>
-        <form id="serviceForm">
-          <input id="srvTitle" placeholder="عنوان خدمت" required />
-          <input id="srvPrice" placeholder="قیمت (مثلاً 250,000 تومان یا توافقی)" required />
-          <textarea id="srvDesc" rows="2" placeholder="توضیحات کوتاه"></textarea>
-          <button type="submit">ثبت خدمت</button>
+        <form id="addServiceForm" class="row">
+          <input id="srvTitle" required placeholder="عنوان خدمت (مثلاً ثبت‌نام سهام عدالت)" />
+          <input id="srvCategory" value="عمومی" placeholder="دسته‌بندی (مثلاً بانکی، خودرویی)" />
+          <input id="srvPrice" placeholder="قیمت یا توضیح (مثلاً توافقی یا ۱۵۰ هزار تومان)" />
+          <button class="btn primary" type="submit">افزودن خدمت</button>
         </form>
-        <div id="srvMsg" class="msg"></div>
-      </div>
+        <div class="status-note" id="srvMsg"></div>
+      </section>
 
-      <div class="card">
-        <h2>سفارش‌ها</h2>
+      <section class="box">
+        <h2>مدیریت خدمات</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>عنوان</th>
+                <th>دسته‌بندی</th>
+                <th>قیمت</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="servicesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;">مدیریت سفارش‌ها</h2>
+          <select id="statusFilter" style="max-width:220px;">
+            <option value="ALL">همه وضعیت‌ها</option>
+            <option value="در انتظار بررسی">در انتظار بررسی</option>
+            <option value="در حال انجام">در حال انجام</option>
+            <option value="تکمیل‌شده">تکمیل‌شده</option>
+            <option value="لغوشده">لغوشده</option>
+          </select>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>کد پیگیری</th>
-                <th>خدمت</th>
                 <th>مشتری</th>
-                <th>تماس</th>
+                <th>شماره</th>
+                <th>خدمت</th>
                 <th>توضیحات</th>
                 <th>وضعیت</th>
-                <th>حذف</th>
+                <th>عملیات</th>
               </tr>
             </thead>
             <tbody id="ordersBody"></tbody>
           </table>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,107 +150,174 @@
     const ADMIN_PASS = "1387m1387";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const loginForm = document.getElementById("loginForm");
-    const passInput = document.getElementById("passInput");
     const loginBox = document.getElementById("loginBox");
-    const panelBox = document.getElementById("panelBox");
+    const loginForm = document.getElementById("loginForm");
     const loginMsg = document.getElementById("loginMsg");
-    const serviceForm = document.getElementById("serviceForm");
-    const srvMsg = document.getElementById("srvMsg");
+    const panel = document.getElementById("panel");
+    const logoutBtn = document.getElementById("logoutBtn");
 
-    function showMsg(el, text, isErr = false) {
-      el.textContent = text;
-      el.className = isErr ? "msg err" : "msg ok";
-      el.style.display = "block";
+    const addServiceForm = document.getElementById("addServiceForm");
+    const srvMsg = document.getElementById("srvMsg");
+    const servicesBody = document.getElementById("servicesBody");
+    const ordersBody = document.getElementById("ordersBody");
+    const statusFilter = document.getElementById("statusFilter");
+
+    let allOrders = [];
+
+    function unlockPanel() {
+      sessionStorage.setItem("netyar_admin_ok", "1");
+      loginBox.style.display = "none";
+      panel.style.display = "block";
+      logoutBtn.style.display = "inline-flex";
+      loadServices();
+      loadOrders();
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    if (sessionStorage.getItem("netyar_admin_ok") === "1") {
+      unlockPanel();
     }
 
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (passInput.value.trim() !== ADMIN_PASS) {
-        showMsg(loginMsg, "رمز اشتباه است.", true);
-        return;
+      const val = document.getElementById("passInput").value;
+      if (val === ADMIN_PASS) {
+        unlockPanel();
+      } else {
+        loginMsg.textContent = "رمز اشتباه است.";
       }
-      loginMsg.style.display = "none";
-      loginBox.style.display = "none";
-      panelBox.style.display = "block";
-      loadServices();
-      loadOrders();
     });
 
-    serviceForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = document.getElementById("srvTitle").value.trim();
-      const price = document.getElementById("srvPrice").value.trim();
-      const description = document.getElementById("srvDesc").value.trim();
-
-      const { error } = await sb.from("services").insert([{ title, price, description }]);
-      if (error) {
-        showMsg(srvMsg, "خطا در ثبت خدمت: " + error.message, true);
-        return;
-      }
-      serviceForm.reset();
-      showMsg(srvMsg, "خدمت ثبت شد.", false);
-      loadServices();
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("netyar_admin_ok");
+      location.reload();
     });
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
 
     async function loadServices() {
-      const { error } = await sb.from("services").select("*").limit(1);
-      if (error) console.error("loadServices:", error.message);
+      const { data, error } = await sb.from("services").select("*").order("id", { ascending: true });
+      if (error) {
+        servicesBody.innerHTML = `<tr><td colspan="4">خطا در بارگذاری خدمات: ${esc(error.message)}</td></tr>`;
+        return;
+      }
+      const rows = data || [];
+      if (!rows.length) {
+        servicesBody.innerHTML = `<tr><td colspan="4">خدمتی ثبت نشده است.</td></tr>`;
+        return;
+      }
+      servicesBody.innerHTML = rows.map(s => `
+        <tr>
+          <td><strong>${esc(s.title)}</strong></td>
+          <td>${esc(s.category || "عمومی")}</td>
+          <td>${esc(s.price || "توافقی")}</td>
+          <td class="actions">
+            <button class="btn ok" type="button" onclick='editService(${JSON.stringify(s.id)}, ${JSON.stringify(s.title || "")}, ${JSON.stringify(s.category || "عمومی")}, ${JSON.stringify(s.price || "")})'>ویرایش</button>
+            <button class="btn err" type="button" onclick='deleteService(${JSON.stringify(s.id)})'>حذف</button>
+          </td>
+        </tr>
+      `).join("");
     }
+
+    addServiceForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("srvTitle").value.trim();
+      const category = document.getElementById("srvCategory").value.trim() || "عمومی";
+      const price = document.getElementById("srvPrice").value.trim() || null;
+      if (!title) return;
+
+      const { error } = await sb.from("services").insert({ title, category, price });
+      if (error) {
+        srvMsg.textContent = "خطا در افزودن: " + error.message;
+        return;
+      }
+      addServiceForm.reset();
+      document.getElementById("srvCategory").value = "عمومی";
+      srvMsg.textContent = "خدمت با موفقیت اضافه شد.";
+      loadServices();
+    });
+
+    window.editService = async function(id, oldTitle, oldCat, oldPrice) {
+      const title = prompt("عنوان جدید خدمت:", oldTitle);
+      if (title === null) return;
+      const category = prompt("دسته‌بندی جدید:", oldCat);
+      if (category === null) return;
+      const price = prompt("قیمت جدید (خالی = توافقی):", oldPrice);
+      if (price === null) return;
+
+      const { error } = await sb.from("services").update({
+        title: title.trim() || oldTitle,
+        category: category.trim() || "عمومی",
+        price: price.trim() || null
+      }).eq("id", id);
+
+      if (error) {
+        alert("خطا در ویرایش: " + error.message);
+        return;
+      }
+      loadServices();
+    };
+
+    window.deleteService = async function(id) {
+      if (!confirm("این خدمت حذف شود؟")) return;
+      const { error } = await sb.from("services").delete().eq("id", id);
+      if (error) {
+        alert("خطا در حذف: " + error.message);
+        return;
+      }
+      loadServices();
+    };
 
     async function loadOrders() {
-      const tbody = document.getElementById("ordersBody");
       const { data, error } = await sb.from("orders").select("*").order("id", { ascending: false });
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="7">خطا: ${escapeHtml(error.message)}</td></tr>`;
+        ordersBody.innerHTML = `<tr><td colspan="7">خطا در دریافت سفارش‌ها: ${esc(error.message)}</td></tr>`;
         return;
       }
-      if (!data || !data.length) {
-        tbody.innerHTML = `<tr><td colspan="7">سفارشی ثبت نشده است.</td></tr>`;
-        return;
-      }
-
-      const statuses = ["در حال انتظار", "در حال بررسی", "تایید شد", "به پایان رسید"];
-      tbody.innerHTML = data.map((o) => {
-        const current = o.status || "در حال انتظار";
-        const options = statuses.map((s) =>
-          `<option value="${escapeHtml(s)}" ${s === current ? "selected" : ""}>${escapeHtml(s)}</option>`
-        ).join("");
-
-        return `
-          <tr>
-            <td>${escapeHtml(o.tracking_code ?? o.id ?? "-")}</td>
-            <td>${escapeHtml(o.service_title ?? "-")}</td>
-            <td>${escapeHtml(o.customer_name ?? "-")}</td>
-            <td>${escapeHtml(o.phone ?? "-")}</td>
-            <td>${escapeHtml(o.notes ?? "-")}</td>
-            <td>
-              <select onchange="updateOrderStatus('${escapeHtml(o.id)}', this.value)">${options}</select>
-            </td>
-            <td>
-              <button type="button" class="btn-del" onclick="deleteOrder('${escapeHtml(o.id)}')">حذف</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
+      allOrders = data || [];
+      renderOrders();
     }
 
-    async function updateOrderStatus(id, status) {
+    function renderOrders() {
+      const f = statusFilter.value;
+      const list = f === "ALL" ? allOrders : allOrders.filter(o => o.status === f);
+      if (!list.length) {
+        ordersBody.innerHTML = `<tr><td colspan="7">سفارشی در این وضعیت نیست.</td></tr>`;
+        return;
+      }
+      const statuses = ["در انتظار بررسی", "در حال انجام", "تکمیل‌شده", "لغوشده"];
+      ordersBody.innerHTML = list.map(o => `
+        <tr>
+          <td><strong>${esc(o.tracking_code)}</strong></td>
+          <td>${esc(o.customer_name)}</td>
+          <td>${esc(o.phone)}</td>
+          <td>${esc(o.service_title)}</td>
+          <td>${esc(o.notes || "-")}</td>
+          <td>
+            <select onchange='updateOrderStatus(${JSON.stringify(o.id)}, this.value)'>
+              ${statuses.map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <button class="btn err" type="button" onclick='deleteOrder(${JSON.stringify(o.id)})'>حذف</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    statusFilter.addEventListener("change", renderOrders);
+
+    window.updateOrderStatus = async function(id, status) {
       const { error } = await sb.from("orders").update({ status }).eq("id", id);
       if (error) {
         alert("خطا در تغییر وضعیت: " + error.message);
         return;
       }
       loadOrders();
-    }
+    };
 
-    async function deleteOrder(id) {
+    window.deleteOrder = async function(id) {
       if (!confirm("این سفارش حذف شود؟")) return;
       const { error } = await sb.from("orders").delete().eq("id", id);
       if (error) {
@@ -187,7 +325,7 @@
         return;
       }
       loadOrders();
-    }
+    };
   </script>
 </body>
 </html>
