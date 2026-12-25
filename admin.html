@@ -1,133 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل مدیریت | نت‌یار</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f4f7fc;color:#17233c;padding:24px}
-.wrap{max-width:1050px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.top a{color:#2458bc;text-decoration:none;font-weight:700}
-.card{background:#fff;border:1px solid #e4eaf3;border-radius:16px;padding:18px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:12px;border-bottom:1px solid #edf2f7;text-align:right;vertical-align:top}
-th{background:#f8fafc;font-weight:700}
-select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1}
-button{cursor:pointer;background:#2458bc;color:#fff;border:0;font-weight:700}
-.btn-danger{background:#dc2626}
-.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.empty{text-align:center;padding:28px;color:#64748b}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پنل مدیریت نت‌یار</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.7; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+    input, select, textarea, button {
+      width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-family: inherit;
+    }
+    button { background: #38bdf8; color: #082f49; font-weight: 700; border: none; cursor: pointer; }
+    .btn-sm { width: auto; padding: 6px 12px; margin-top: 0; font-size: 13px; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: right; vertical-align: top; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    a { color: #38bdf8; text-decoration: none; }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #064e3b; color: #ecfdf5; display: none; }
+    .err { background: #7f1d1d; color: #fef2f2; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>مدیریت سفارش‌های نت‌یار</h1>
-    <a href="index.html">← بازگشت به صفحه اصلی</a>
-  </div>
-
-  <div class="card">
-    <div class="toolbar">
-      <button onclick="render()">به‌روزرسانی</button>
-      <button class="btn-danger" onclick="clearAll()">پاک کردن همه سفارش‌ها</button>
+  <div class="wrap">
+    <div class="top">
+      <h1>پنل مدیریت نت‌یار</h1>
+      <a href="./index.html">بازگشت به سایت</a>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>کد</th>
-          <th>نام</th>
-          <th>تماس</th>
-          <th>خدمت</th>
-          <th>توضیحات</th>
-          <th>تاریخ</th>
-          <th>وضعیت</th>
-          <th>عملیات</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+
+    <div id="loginBox" class="card">
+      <h2>ورود مدیر</h2>
+      <form id="loginForm">
+        <input id="passInput" type="password" placeholder="رمز عبور مدیریت" required />
+        <button type="submit">ورود</button>
+      </form>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+
+    <div id="panelBox" style="display:none;">
+      <div class="card">
+        <h2>افزودن خدمت جدید</h2>
+        <form id="serviceForm">
+          <input id="srvTitle" placeholder="عنوان خدمت" required />
+          <input id="srvPrice" placeholder="قیمت (مثلاً 250,000 تومان یا توافقی)" />
+          <textarea id="srvDesc" rows="2" placeholder="توضیحات کوتاه"></textarea>
+          <button type="submit">ثبت خدمت</button>
+        </form>
+        <div id="srvMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>خدمات ثبت‌شده</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>عنوان</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr>
+            </thead>
+            <tbody id="servicesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>سفارش‌ها</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>کد پیگیری</th><th>خدمت</th><th>مشتری</th><th>تماس</th><th>توضیحات</th><th>وضعیت</th><th>حذف</th></tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 
-<script>
-const KEY = 'netyar_orders';
-const STATUSES = ['در انتظار بررسی', 'در حال انجام', 'تکمیل شده', 'لغو شده'];
-
-function getOrders() {
-  return JSON.parse(localStorage.getItem(KEY) || '[]');
-}
-
-function saveOrders(list) {
-  localStorage.setItem(KEY, JSON.stringify(list));
-}
-
-function escapeHtml(s = '') {
-  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-function render() {
-  const orders = getOrders();
-  const tbody = document.getElementById('rows');
-  if (!orders.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="empty">هنوز سفارشی ثبت نشده است.</td></tr>';
-    return;
-  }
-  tbody.innerHTML = orders.map((o, i) => `
-    <tr>
-      <td><strong>${escapeHtml(o.code)}</strong></td>
-      <td>${escapeHtml(o.name)}</td>
-      <td>${escapeHtml(o.phone)}</td>
-      <td>${escapeHtml(o.service)}</td>
-      <td>${escapeHtml(o.description || '-')}</td>
-      <td>${escapeHtml(o.date || '-')}</td>
-      <td>
-        <select onchange="changeStatus(${i}, this.value)">
-          ${STATUSES.map(st => `<option ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-        </select>
-      </td>
-      <td><button class="btn-danger" onclick="removeOrder(${i})">حذف</button></td>
-    </tr>
-  `).join('');
-}
-
-function changeStatus(index, status) {
-  const orders = getOrders();
-  if (!orders[index]) return;
-  orders[index].status = status;
-  saveOrders(orders);
-}
-
-function removeOrder(index) {
-  const orders = getOrders();
-  orders.splice(index, 1);
-  saveOrders(orders);
-  render();
-}
-
-function clearAll() {
-  if (!confirm('همه سفارش‌ها حذف شوند؟')) return;
-  localStorage.removeItem(KEY);
-  render();
-}
-
-render();
-</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-(function () {
-  var p = "1387m1387";
-  if (sessionStorage.getItem("netyar_ok") === "1") return;
-  var u = prompt("Admin password:");
-  if (u === p) {
-    sessionStorage.setItem("netyar_ok", "1");
-  } else {
-    alert("Wrong password");
-    document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px'>Access Denied</h2>";
-  }
-})();
-</script>
+    const SUPABASE_URL = "https://ruaboqkolmmsjpcqtsvu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_HDCpllGHZ7Tjf6bvzYlpOw_n9w706iQ";
+    const ADMIN_PASS = "1387m1387";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-</body>
-</html>
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const loginMsg = document.getElementById("loginMsg");
+
+    function showMsg(el, text, isErr = false) {
+      el.textContent = text;
+      el.className = isErr ? "msg err" : "msg";
+      el.style.display = "block";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("passInput").value;
+      if (val !==
