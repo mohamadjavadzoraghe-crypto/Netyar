@@ -34,7 +34,7 @@
     .nav { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--card-2); color: var(--text); text-decoration: none;
       cursor: pointer; font-family: inherit; font-size: 13px;
     }
@@ -54,7 +54,7 @@
     .cat-btn.active { background: var(--accent); color: #06121f; border-color: transparent; font-weight: bold; }
     .grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px; margin-bottom: 28px;
+      gap: 14px; margin-bottom: 22px;
     }
     .srv {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -63,30 +63,40 @@
     .srv-cat { font-size: 11px; color: var(--accent); }
     .srv-title { font-weight: bold; font-size: 16px; }
     .srv-price { color: var(--accent-2); font-size: 13px; }
-    .sub-section {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 22px; margin-bottom: 24px;
+    .sub-compact {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
     }
-    .sub-head {
+    .sub-top {
       display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 10px; margin-bottom: 14px;
+      align-items: center; gap: 8px; margin-bottom: 6px;
     }
-    .sub-head h2 { margin: 0; font-size: 20px; }
-    .sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .sub-features {
-      margin: 0 0 18px; padding-right: 18px; color: var(--muted); font-size: 14px;
+    .sub-top h2 { margin: 0; font-size: 16px; }
+    .sub-note {
+      margin: 0 0 12px; font-size: 12px; color: var(--muted);
     }
-    .plans-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    .plans-compact {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
     }
-    .plan {
+    @media (max-width: 560px) {
+      .plans-compact { grid-template-columns: 1fr; }
+    }
+    .plan-mini {
       background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      border-radius: 10px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .plan.featured { border-color: var(--accent); }
-    .plan-title { font-size: 17px; font-weight: bold; }
-    .plan-price { font-size: 20px; font-weight: bold; color: var(--accent-2); }
-    .plan-desc { font-size: 13px; color: var(--muted); flex: 1; }
+    .plan-mini.featured { border-color: var(--accent); }
+    .plan-mini-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: bold;
+    }
+    .plan-mini-price { color: var(--accent-2); font-size: 13px; }
+    .plan-mini .btn { padding: 6px 10px; font-size: 12px; width: 100%; }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .box {
       background: var(--card); border: 1px solid var(--border);
@@ -148,7 +158,7 @@
       <h1>خدمات اینترنتی و کافی‌نت آنلاین</h1>
       <p>انتخاب سریع خدمت، خرید اشتراک خدمات، ثبت سفارش غیرحضوری و پیگیری لحظه‌ای وضعیت.</p>
       <div class="nav">
-        <a class="btn primary" href="#subscriptionSection">خرید اشتراک خدمات</a>
+        <a class="btn primary" href="#subscriptionSection">خرید اشتراک</a>
         <a class="btn" href="#orderSection">شروع سفارش</a>
         <a class="btn" href="#contactFooter">راه‌های ارتباطی</a>
         <a class="btn" href="admin.html">پنل مدیریت</a>
@@ -160,38 +170,35 @@
       <div class="grid" id="servicesList">در حال بارگذاری خدمات...</div>
     </section>
 
-    <section class="sub-section" id="subscriptionSection">
-      <div class="sub-head">
+    <section class="sub-compact" id="subscriptionSection">
+      <div class="sub-top">
         <h2>خرید اشتراک خدمات</h2>
-        <div class="sub-actions">
-          <span class="srv-price">فعال‌سازی سریع پس از ثبت درخواست</span>
-          <a class="btn" href="https://rubika.ir/netyarofficial" target="_blank" rel="noopener">روبیکا @netyarofficial</a>
-        </div>
+        <a class="btn" href="https://rubika.ir/zorghi_87" target="_blank" rel="noopener">پیوی روبیکا @zorghi_87</a>
       </div>
-      <ul class="sub-features">
-        <li>تمامی خدمات از جمله سرویس مزاحم برای شما ۲۴ ساعته فعال است.</li>
-        <li>ارسال تماس و پیامک با سرعت ۱۱ برابر انجام می‌شود.</li>
-      </ul>
-      <div class="plans-grid">
-        <div class="plan">
-          <div class="plan-title">اشتراک ۱ ماهه</div>
-          <div class="plan-price">۱۱۰ تومان</div>
-          <div class="plan-desc">دسترسی ۲۴ ساعته به تمام خدمات و ارسال تماس و پیامک با سرعت ۱۱ برابر.</div>
-          <button type="button" class="btn primary" onclick="pickSubscription('اشتراک ۱ ماهه (۱۱۰ تومان)')">خرید اشتراک ۱ ماهه</button>
+      <p class="sub-note">تمامی خدمات از جمله سرویس مزاحم ۲۴ ساعته فعال • ارسال تماس و پیامک با سرعت ۱۱ برابر</p>
+      <div class="plans-compact">
+        <div class="plan-mini">
+          <div class="plan-mini-head">
+            <span>۱ ماهه</span>
+            <span class="plan-mini-price">۱۱۰ تومان</span>
+          </div>
+          <a class="btn primary" href="https://rubika.ir/zorghi_87" target="_blank" rel="noopener">خرید اشتراک ۱ ماه</a>
         </div>
 
-        <div class="plan featured">
-          <div class="plan-title">اشتراک ۳ ماهه</div>
-          <div class="plan-price">۲۱۰ تومان</div>
-          <div class="plan-desc">دسترسی ۲۴ ساعته به تمام خدمات و ارسال تماس و پیامک با سرعت ۱۱ برابر.</div>
-          <button type="button" class="btn primary" onclick="pickSubscription('اشتراک ۳ ماهه (۲۱۰ تومان)')">خرید اشتراک ۳ ماهه</button>
+        <div class="plan-mini featured">
+          <div class="plan-mini-head">
+            <span>۳ ماهه</span>
+            <span class="plan-mini-price">۲۱۰ تومان</span>
+          </div>
+          <a class="btn primary" href="https://rubika.ir/zorghi_87" target="_blank" rel="noopener">خرید اشتراک ۳ ماه</a>
         </div>
 
-        <div class="plan">
-          <div class="plan-title">اشتراک ۶ ماهه</div>
-          <div class="plan-price">۴۲۰ تومان</div>
-          <div class="plan-desc">دسترسی ۲۴ ساعته به تمام خدمات و ارسال تماس و پیامک با سرعت ۱۱ برابر.</div>
-          <button type="button" class="btn primary" onclick="pickSubscription('اشتراک ۶ ماهه (۴۲۰ تومان)')">خرید اشتراک ۶ ماهه</button>
+        <div class="plan-mini">
+          <div class="plan-mini-head">
+            <span>۶ ماهه</span>
+            <span class="plan-mini-price">۴۲۰ تومان</span>
+          </div>
+          <a class="btn primary" href="https://rubika.ir/zorghi_87" target="_blank" rel="noopener">خرید اشتراک ۶ ماه</a>
         </div>
       </div>
     </section>
@@ -240,6 +247,10 @@
         <div class="contact-item">
           <strong>روبیکا (رسمی)</strong>
           <a href="https://rubika.ir/netyarofficial" target="_blank" rel="noopener">@netyarofficial</a>
+        </div>
+        <div class="contact-item">
+          <strong>پشتیبانی و اشتراک</strong>
+          <a href="https://rubika.ir/zorghi_87" target="_blank" rel="noopener">@zorghi_87</a>
         </div>
         <div class="contact-item">
           <strong>ساعات پاسخ‌گویی</strong>
@@ -325,11 +336,6 @@
 
     window.pickService = function(title) {
       srvSelect.value = title;
-      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
-    };
-
-    window.pickSubscription = function(planLabel) {
-      srvSelect.value = planLabel;
       document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
     };
 
