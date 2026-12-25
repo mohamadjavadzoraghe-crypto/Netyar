@@ -136,9 +136,12 @@
       border-radius: 12px;
       padding: 12px;
       font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .contact-item strong { display: block; color: var(--accent); margin-bottom: 4px; }
-    .contact-item a { color: var(--text); text-decoration: none; }
+    .contact-item strong { display: block; color: var(--accent); }
+    .contact-item a { color: var(--text); text-decoration: none; direction: ltr; text-align: right; }
     .footer-note { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
   </style>
 </head>
@@ -246,4 +249,149 @@
         </div>
         <div class="contact-item">
           <strong>روبیکا (رسمی)</strong>
-          <a href="
+          <a href="https://rubika.ir/netyarofficial" target="_blank" rel="noopener">کانال رسمی @netyarofficial</a>
+        </div>
+        <div class="contact-item">
+          <strong>پشتیبانی و اشتراک</strong>
+          <a href="https://rubika.ir/zorghi_87" target="_blank" rel="noopener">پیوی @zorghi_87</a>
+        </div>
+        <div class="contact-item">
+          <strong>ساعات پاسخ‌گویی</strong>
+          <span>همه‌روزه ۹ تا ۲۲</span>
+        </div>
+      </div>
+      <p class="footer-note">نتیار | پشتیبانی مستقیم و ثبت سریع سفارش</p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://ruaboqkolmmsjpcqtsvu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_HDCpllGHZ7Tjf6bvzYlpOw_n9w706iQ";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const catBar = document.getElementById("catBar");
+    const servicesList = document.getElementById("servicesList");
+    const srvSelect = document.getElementById("srvSelect");
+    const orderForm = document.getElementById("orderForm");
+    const orderMsg = document.getElementById("orderMsg");
+    const trackForm = document.getElementById("trackForm");
+    const trackMsg = document.getElementById("trackMsg");
+
+    let allServices = [];
+    let activeCategory = "همه";
+
+    function showMsg(el, text, isErr = false) {
+      el.style.display = "block";
+      el.className = isErr ? "msg err" : "msg";
+      el.innerHTML = text;
+    }
+
+    function syncSelectOptions() {
+      const plans = [
+        "اشتراک ۱ ماهه (۱۱۰ تومان)",
+        "اشتراک ۳ ماهه (۲۱۰ تومان)",
+        "اشتراک ۶ ماهه (۴۲۰ تومان)"
+      ];
+      const serviceOptions = allServices.map(s => `<option value="${s.title}">${s.title}</option>`).join("");
+      const planOptions = plans.map(p => `<option value="${p}">${p}</option>`).join("");
+      srvSelect.innerHTML = `
+        ${serviceOptions ? `<optgroup label="خدمات">${serviceOptions}</optgroup>` : ""}
+        <optgroup label="اشتراک خدمات">${planOptions}</optgroup>
+      `;
+    }
+
+    function renderCategories() {
+      const cats = ["همه", ...new Set(allServices.map(s => s.category || "عمومی"))];
+      catBar.innerHTML = cats.map(c =>
+        `<button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      catBar.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderServices();
+        });
+      });
+    }
+
+    function renderServices() {
+      const list = activeCategory === "همه"
+        ? allServices
+        : allServices.filter(s => (s.category || "عمومی") === activeCategory);
+
+      if (!list.length) {
+        servicesList.innerHTML = `<div class="box">خدمتی در این دسته ثبت نشده است.</div>`;
+        return;
+      }
+
+      servicesList.innerHTML = list.map(s => `
+        <div class="srv">
+          <div>
+            <div class="srv-cat">${s.category || "عمومی"}</div>
+            <div class="srv-title">${s.title}</div>
+            <div class="srv-price">${s.price ? s.price : "توافقی"}</div>
+          </div>
+          <button type="button" class="btn" onclick="pickService('${s.title.replace(/'/g, "\\'")}')">انتخاب خدمت</button>
+        </div>
+      `).join("");
+    }
+
+    window.pickService = function(title) {
+      srvSelect.value = title;
+      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
+    };
+
+    async function loadServices() {
+      const { data, error } = await sb.from("services").select("*").order("id", { ascending: true });
+      if (error) {
+        servicesList.innerHTML = `<div class="box">خطا در دریافت خدمات.</div>`;
+        syncSelectOptions();
+        return;
+      }
+      allServices = data || [];
+      syncSelectOptions();
+      renderCategories();
+      renderServices();
+    }
+
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const trackingCode = "NY-" + Math.floor(100000 + Math.random() * 900000);
+      const payload = {
+        tracking_code: trackingCode,
+        service_title: srvSelect.value,
+        customer_name: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        contact: document.getElementById("contact").value.trim() || null,
+        notes: document.getElementById("notes").value.trim() || null,
+        status: "در انتظار بررسی"
+      };
+
+      const { error } = await sb.from("orders").insert(payload);
+      if (error) {
+        showMsg(orderMsg, "ثبت سفارش انجام نشد: " + error.message, true);
+        return;
+      }
+      orderForm.reset();
+      showMsg(
+        orderMsg,
+        `سفارش ثبت شد. کد پیگیری شما: <strong>${trackingCode}</strong> <button type="button" class="btn" onclick="navigator.clipboard?.writeText('${trackingCode}')">کپی</button>`
+      );
+    });
+
+    trackForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("trackInput").value.trim();
+      const { data, error } = await sb.from("orders").select("tracking_code,service_title,status").eq("tracking_code", code).maybeSingle();
+      if (error || !data) {
+        showMsg(trackMsg, "سفارشی با این کد پیدا نشد.", true);
+        return;
+      }
+      showMsg(trackMsg, `خدمت: <strong>${data.service_title}</strong><br>وضعیت: <strong>${data.status}</strong>`);
+    });
+
+    loadServices();
+  </script>
+</body>
+</html>
