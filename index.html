@@ -1,64 +1,45 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>نت‌یار | خدمات و ثبت سفارش</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نت یار | خدمات و سفارش</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.7; }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
-    .price { color: #38bdf8; font-weight: 700; margin-top: 8px; }
-    input, select, textarea, button {
-      width: 100%; box-sizing: border-box; margin-top: 8px; padding: 11px 12px;
-      border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-family: inherit;
-    }
-    button { background: #10b981; color: #052e16; font-weight: 700; border: none; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: #064e3b; color: #ecfdf5; display: none; }
+    body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    .top a { color: #38bdf8; text-decoration: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 16px; }
+    .price { color: #38bdf8; font-weight: bold; margin: 6px 0; }
+    input, select, textarea, button { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; font-family: inherit; }
+    input, select, textarea { background: #0f172a; color: #f8fafc; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; }
     .err { background: #7f1d1d; color: #fef2f2; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
-    a { color: #38bdf8; text-decoration: none; }
+    .ok { background: #14532d; color: #f0fdf4; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>نت‌یار</h1>
+      <h1>نتیار</h1>
       <a href="./admin.html">پنل مدیریت</a>
     </div>
 
-    <h2>خدمات فعال</h2>
+    <h2>خدمات ما</h2>
     <div id="servicesList" class="grid">در حال بارگذاری خدمات...</div>
 
-    <div class="card" style="margin-top:24px;">
+    <div class="card">
       <h2>ثبت سفارش جدید</h2>
       <form id="orderForm">
-        <label>انتخاب خدمت
-          <select id="serviceSelect" required></select>
-        </label>
-        <label>نام و نام خانوادگی
-          <input id="customerName" required placeholder="مثلاً علی رضایی" />
-        </label>
-        <label>راه ارتباطی (شماره تماس / آیدی)
-          <input id="contact" required placeholder="مثلاً 0912..." />
-        </label>
-        <label>توضیحات
-          <textarea id="notes" rows="3" placeholder="جزئیات سفارش..."></textarea>
-        </label>
-        <button id="submitBtn" type="submit">ارسال سفارش</button>
+        <select id="srvSelect" required></select>
+        <input id="customerName" placeholder="نام و نام خانوادگی" required />
+        <input id="phoneInput" placeholder="شماره تماس" required />
+        <textarea id="notesInput" rows="3" placeholder="توضیحات سفارش"></textarea>
+        <button type="submit">ارسال سفارش</button>
       </form>
       <div id="orderMsg" class="msg"></div>
-    </div>
-
-    <div class="card" style="margin-top:24px;">
-      <h2>پیگیری سفارش</h2>
-      <div style="display:flex; gap:8px;">
-        <input id="trackInput" placeholder="کد پیگیری (مثلاً NY-4821)" style="margin-top:0;" />
-        <button id="trackBtn" type="button" style="width:auto; padding:0 20px; margin-top:0;">جستجو</button>
-      </div>
-      <div id="trackResult" class="msg"></div>
     </div>
   </div>
 
@@ -69,91 +50,67 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const servicesList = document.getElementById("servicesList");
-    const serviceSelect = document.getElementById("serviceSelect");
+    const srvSelect = document.getElementById("srvSelect");
     const orderForm = document.getElementById("orderForm");
     const orderMsg = document.getElementById("orderMsg");
-    const submitBtn = document.getElementById("submitBtn");
 
-    function showBox(el, text, isErr = false) {
-      el.textContent = text;
-      el.className = isErr ? "msg err" : "msg";
-      el.style.display = "block";
+    function showMsg(text, isErr = false) {
+      orderMsg.textContent = text;
+      orderMsg.className = isErr ? "msg err" : "msg ok";
+      orderMsg.style.display = "block";
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     async function loadServices() {
-      const { data, error } = await sb
-        .from("services")
-        .select("*")
-        .eq("active", true)
-        .order("created_at", { ascending: false });
-
+      const { data, error } = await sb.from("services").select("*").order("id", { ascending: false });
       if (error) {
-        servicesList.innerHTML = `<div class="card">خطا در دریافت خدمات: ${escapeHtml(error.message)}</div>`;
+        servicesList.innerHTML = `<div class="card">خطا در دریافت خدمات.</div>`;
         return;
       }
-
-      if (!data || data.length === 0) {
+      if (!data || !data.length) {
         servicesList.innerHTML = `<div class="card">هنوز خدمتی ثبت نشده است.</div>`;
-        serviceSelect.innerHTML = `<option value="سفارش عمومی">سفارش عمومی</option>`;
+        srvSelect.innerHTML = `<option value="سفارش عمومی">سفارش عمومی</option>`;
         return;
       }
 
-      servicesList.innerHTML = data.map(s => `
+      servicesList.innerHTML = data.map((s) => `
         <div class="card">
-          <h3>${escapeHtml(s.title)}</h3>
-          <p>${escapeHtml(s.description || "")}</p>
-          <div class="price">${escapeHtml(s.price || "توافقی")}</div>
+          <h3>${escapeHtml(s.title ?? "")}</h3>
+          <div class="price">${escapeHtml(s.price ?? "")}</div>
+          <p>${escapeHtml(s.description ?? "")}</p>
         </div>
       `).join("");
 
-      serviceSelect.innerHTML = data.map(s =>
-        `<option value="${escapeHtml(s.title)}">${escapeHtml(s.title)}</option>`
+      srvSelect.innerHTML = data.map((s) =>
+        `<option value="${escapeHtml(s.title ?? "")}">${escapeHtml(s.title ?? "")}</option>`
       ).join("");
     }
 
     orderForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      submitBtn.disabled = true;
       const trackingCode = "NY-" + Math.floor(100000 + Math.random() * 900000);
-
-      const { error } = await sb.from("orders").insert([{
+      const payload = {
         tracking_code: trackingCode,
-        service_title: serviceSelect.value,
+        service_title: srvSelect.value,
         customer_name: document.getElementById("customerName").value.trim(),
-        contact: document.getElementById("contact").value.trim(),
-        notes: document.getElementById("notes").value.trim(),
+        phone: document.getElementById("phoneInput").value.trim(),
+        notes: document.getElementById("notesInput").value.trim(),
         status: "جدید"
-      }]);
+      };
 
-      submitBtn.disabled = false;
+      const { error } = await sb.from("orders").insert([payload]);
       if (error) {
-        showBox(orderMsg, "ثبت سفارش انجام نشد: " + error.message, true);
+        showMsg("خطا در ثبت سفارش: " + error.message, true);
         return;
       }
       orderForm.reset();
-      showBox(orderMsg, `سفارش شما ثبت شد. کد پیگیری: ${trackingCode}`);
-    });
-
-    document.getElementById("trackBtn").addEventListener("click", async () => {
-      const code = document.getElementById("trackInput").value.trim();
-      const box = document.getElementById("trackResult");
-      if (!code) return;
-
-      const { data, error } = await sb
-        .from("orders")
-        .select("tracking_code, service_title, status, created_at")
-        .eq("tracking_code", code)
-        .maybeSingle();
-
-      if (error || !data) {
-        showBox(box, "سفارشی با این کد پیدا نشد.", true);
-        return;
-      }
-      showBox(box, `خدمت: ${data.service_title} | وضعیت: ${data.status}`);
+      loadServices();
+      showMsg("سفارش ثبت شد. کد پیگیری: " + trackingCode, false);
     });
 
     loadServices();
