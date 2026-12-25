@@ -1,152 +1,162 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نت‌یار | خدمات آنلاین</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f4f7fc;color:#17233c;line-height:1.9}
-header{background:#101e3b;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:800}
-.logo span{color:#60a5fa}
-nav a{color:white;text-decoration:none;margin-right:15px;font-size:13px}
-.hero{background:linear-gradient(130deg,#101e3b,#2458bc);color:white;text-align:center;padding:65px 20px 75px;border-radius:0 0 30px 30px}
-.hero h1{font-size:35px;font-weight:800;margin-bottom:12px}
-.hero p{color:#dbeafe;max-width:600px;margin:auto}
-.btn{display:inline-block;background:white;color:#1d4ed8;padding:11px 25px;border-radius:10px;text-decoration:none;font-weight:700;margin-top:22px}
-.container{width:92%;max-width:1050px;margin:auto}
-section{padding:45px 0}
-.heading{text-align:center;font-size:25px;margin-bottom:8px;font-weight:800}
-.sub{text-align:center;color:#718096;margin-bottom:25px}
-.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.service{background:white;border:1px solid #e4eaf3;padding:22px;border-radius:16px}
-.service .emoji{font-size:28px}
-.service h3{font-size:17px;margin:8px 0}
-.service p{font-size:13px;color:#718096}
-.panel{background:white;border:1px solid #e4eaf3;padding:25px;border-radius:18px;max-width:650px;margin:auto}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce3ee;border-radius:10px;font:inherit;background:#f9fbff}
-button{border:0;background:#2458bc;color:white;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;width:100%;margin-top:15px}
-.notice{background:#eaf2ff;padding:14px;border-radius:10px;margin-top:15px;font-size:13px;color:#19458f}
-#result{margin-top:15px;font-weight:700;color:#087c54}
-footer{background:#101e3b;color:#dbeafe;text-align:center;padding:25px;margin-top:35px;font-size:13px}
-.admin-link{display:block;text-align:center;margin-top:18px;color:#dbeafe;font-size:12px;text-decoration:none}
-@media(max-width:600px){header{flex-direction:column;gap:8px}.hero h1{font-size:27px}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نت‌یار | خدمات و ثبت سفارش</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.7; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
+    .price { color: #38bdf8; font-weight: 700; margin-top: 8px; }
+    input, select, textarea, button {
+      width: 100%; box-sizing: border-box; margin-top: 8px; padding: 11px 12px;
+      border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-family: inherit;
+    }
+    button { background: #10b981; color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: #064e3b; color: #ecfdf5; display: none; }
+    .err { background: #7f1d1d; color: #fef2f2; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    a { color: #38bdf8; text-decoration: none; }
+  </style>
 </head>
 <body>
+  <div class="wrap">
+    <div class="top">
+      <h1>نت‌یار</h1>
+      <a href="./admin.html">پنل مدیریت</a>
+    </div>
 
-<header>
-<div class="logo">NET<span>YAR</span></div>
-<nav>
-<a href="#services">خدمات</a>
-<a href="#order">ثبت سفارش</a>
-<a href="#tracking">پیگیری</a>
-</nav>
-</header>
+    <h2>خدمات فعال</h2>
+    <div id="servicesList" class="grid">در حال بارگذاری خدمات...</div>
 
-<div class="hero">
-<h1>نت‌یار، همراه خدمات آنلاین شما</h1>
-<p>انجام خدمات اینترنتی، اداری و ثبت درخواست بدون نیاز به مراجعه حضوری</p>
-<a class="btn" href="#order">ثبت درخواست جدید</a>
-</div>
+    <div class="card" style="margin-top:24px;">
+      <h2>ثبت سفارش جدید</h2>
+      <form id="orderForm">
+        <label>انتخاب خدمت
+          <select id="serviceSelect" required></select>
+        </label>
+        <label>نام و نام خانوادگی
+          <input id="customerName" required placeholder="مثلاً علی رضایی" />
+        </label>
+        <label>راه ارتباطی (شماره تماس / آیدی)
+          <input id="contact" required placeholder="مثلاً 0912..." />
+        </label>
+        <label>توضیحات
+          <textarea id="notes" rows="3" placeholder="جزئیات سفارش..."></textarea>
+        </label>
+        <button id="submitBtn" type="submit">ارسال سفارش</button>
+      </form>
+      <div id="orderMsg" class="msg"></div>
+    </div>
 
-<main class="container">
-<section id="services">
-<h2 class="heading">خدمات نت‌یار</h2>
-<p class="sub">خدمات متنوع با پیگیری آسان</p>
-<div class="services">
-<div class="service"><div class="emoji">🚗</div><h3>خدمات خودرو</h3><p>خدمات و امور اینترنتی خودرو</p></div>
-<div class="service"><div class="emoji">🏛️</div><h3>خدمات دولتی</h3><p>ثبت درخواست‌ها و امور اداری</p></div>
-<div class="service"><div class="emoji">🎓</div><h3>خدمات آموزشی</h3><p>امور ثبت‌نام و خدمات آموزشی</p></div>
-<div class="service"><div class="emoji">💻</div><h3>خدمات کامپیوتری</h3><p>تایپ، تبدیل فایل و امور رایانه‌ای</p></div>
-<div class="service"><div class="emoji">🏦</div><h3>خدمات بانکی</h3><p>راهنمایی و امور اینترنتی بانکی</p></div>
-<div class="service"><div class="emoji">📄</div><h3>خدمات اداری</h3><p>ثبت و پیگیری درخواست‌های اداری</p></div>
-</div>
-</section>
+    <div class="card" style="margin-top:24px;">
+      <h2>پیگیری سفارش</h2>
+      <div style="display:flex; gap:8px;">
+        <input id="trackInput" placeholder="کد پیگیری (مثلاً NY-4821)" style="margin-top:0;" />
+        <button id="trackBtn" type="button" style="width:auto; padding:0 20px; margin-top:0;">جستجو</button>
+      </div>
+      <div id="trackResult" class="msg"></div>
+    </div>
+  </div>
 
-<section id="order">
-<h2 class="heading">ثبت سفارش</h2>
-<p class="sub">اطلاعات درخواست خود را وارد کنید</p>
-<div class="panel">
-<form id="orderForm">
-<label>نام و نام خانوادگی</label>
-<input id="name" required placeholder="نام شما">
-<label>شماره تماس</label>
-<input id="phone" required type="tel" placeholder="09xxxxxxxxx">
-<label>انتخاب خدمت</label>
-<select id="service" required>
-<option value="">انتخاب کنید</option>
-<option>خدمات خودرو</option>
-<option>خدمات دولتی</option>
-<option>خدمات آموزشی</option>
-<option>خدمات کامپیوتری</option>
-<option>خدمات بانکی</option>
-<option>خدمات اداری</option>
-</select>
-<label>توضیحات درخواست</label>
-<textarea id="description" rows="3" placeholder="توضیحات بیشتر..."></textarea>
-<button type="submit">ثبت درخواست</button>
-</form>
-<div id="result"></div>
-<div class="notice">پس از ثبت آزمایشی، کد پیگیری نمایش داده می‌شود. برای دریافت سفارش واقعی از همه مشتریان، اتصال سرور لازم است.</div>
-</div>
-</section>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://ruaboqkolmmsjpcqtsvu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_HDCpllGHZ7Tjf6bvzYlpOw_n9w706iQ";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-<section id="tracking">
-<h2 class="heading">پیگیری سفارش</h2>
-<p class="sub">کد پیگیری خود را وارد کنید</p>
-<div class="panel">
-<input id="trackingCode" placeholder="مثلاً NY123456">
-<button onclick="trackOrder()">پیگیری سفارش</button>
-<div id="trackingResult"></div>
-</div>
-</section>
-</main>
+    const servicesList = document.getElementById("servicesList");
+    const serviceSelect = document.getElementById("serviceSelect");
+    const orderForm = document.getElementById("orderForm");
+    const orderMsg = document.getElementById("orderMsg");
+    const submitBtn = document.getElementById("submitBtn");
 
-<footer>
-<strong>NETYAR | نت‌یار</strong>
-<p>خدمات آنلاین، سریع و مطمئن</p>
-<a class="admin-link" href="admin.html">ورود مدیران</a>
-</footer>
+    function showBox(el, text, isErr = false) {
+      el.textContent = text;
+      el.className = isErr ? "msg err" : "msg";
+      el.style.display = "block";
+    }
 
-<script>
-const KEY='netyar_orders';
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
 
-function getOrders(){
-return JSON.parse(localStorage.getItem(KEY)||'[]');
-}
+    async function loadServices() {
+      const { data, error } = await sb
+        .from("services")
+        .select("*")
+        .eq("active", true)
+        .order("created_at", { ascending: false });
 
-document.getElementById('orderForm').addEventListener('submit',function(e){
-e.preventDefault();
-const orders=getOrders();
-const code='NY'+Math.floor(100000+Math.random()*900000);
-const order={
-code,
-name:document.getElementById('name').value,
-phone:document.getElementById('phone').value,
-service:document.getElementById('service').value,
-description:document.getElementById('description').value,
-status:'در انتظار بررسی',
-date:new Date().toLocaleDateString('fa-IR')
-};
-orders.push(order);
-localStorage.setItem(KEY,JSON.stringify(orders));
-document.getElementById('result').innerHTML='درخواست ثبت شد. کد پیگیری شما: '+code;
-this.reset();
-});
+      if (error) {
+        servicesList.innerHTML = `<div class="card">خطا در دریافت خدمات: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
 
-function trackOrder(){
-const code=document.getElementById('trackingCode').value.trim();
-const order=getOrders().find(x=>x.code===code);
-document.getElementById('trackingResult').textContent=order?
-'وضعیت سفارش: '+order.status:
-'سفارشی با این کد پیدا نشد.';
-}
-</script>
+      if (!data || data.length === 0) {
+        servicesList.innerHTML = `<div class="card">هنوز خدمتی ثبت نشده است.</div>`;
+        serviceSelect.innerHTML = `<option value="سفارش عمومی">سفارش عمومی</option>`;
+        return;
+      }
+
+      servicesList.innerHTML = data.map(s => `
+        <div class="card">
+          <h3>${escapeHtml(s.title)}</h3>
+          <p>${escapeHtml(s.description || "")}</p>
+          <div class="price">${escapeHtml(s.price || "توافقی")}</div>
+        </div>
+      `).join("");
+
+      serviceSelect.innerHTML = data.map(s =>
+        `<option value="${escapeHtml(s.title)}">${escapeHtml(s.title)}</option>`
+      ).join("");
+    }
+
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      const trackingCode = "NY-" + Math.floor(100000 + Math.random() * 900000);
+
+      const { error } = await sb.from("orders").insert([{
+        tracking_code: trackingCode,
+        service_title: serviceSelect.value,
+        customer_name: document.getElementById("customerName").value.trim(),
+        contact: document.getElementById("contact").value.trim(),
+        notes: document.getElementById("notes").value.trim(),
+        status: "جدید"
+      }]);
+
+      submitBtn.disabled = false;
+      if (error) {
+        showBox(orderMsg, "ثبت سفارش انجام نشد: " + error.message, true);
+        return;
+      }
+      orderForm.reset();
+      showBox(orderMsg, `سفارش شما ثبت شد. کد پیگیری: ${trackingCode}`);
+    });
+
+    document.getElementById("trackBtn").addEventListener("click", async () => {
+      const code = document.getElementById("trackInput").value.trim();
+      const box = document.getElementById("trackResult");
+      if (!code) return;
+
+      const { data, error } = await sb
+        .from("orders")
+        .select("tracking_code, service_title, status, created_at")
+        .eq("tracking_code", code)
+        .maybeSingle();
+
+      if (error || !data) {
+        showBox(box, "سفارشی با این کد پیدا نشد.", true);
+        return;
+      }
+      showBox(box, `خدمت: ${data.service_title} | وضعیت: ${data.status}`);
+    });
+
+    loadServices();
+  </script>
 </body>
 </html>
