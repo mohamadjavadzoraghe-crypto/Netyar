@@ -115,5 +115,19 @@ function clearAll() {
 
 render();
 </script>
+  <script>
+(function () {
+  var p = "1387m1387";
+  if (sessionStorage.getItem("netyar_ok") === "1") return;
+  var u = prompt("Admin password:");
+  if (u === p) {
+    sessionStorage.setItem("netyar_ok", "1");
+  } else {
+    alert("Wrong password");
+    document.body.innerHTML = "<h2 style='text-align:center;margin-top:50px'>Access Denied</h2>";
+  }
+})();
+</script>
+
 </body>
 </html>
