@@ -84,8 +84,28 @@
       background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35);
     }
     footer {
-      margin-top: 28px; text-align: center; color: var(--muted); font-size: 13px;
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
     }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .contact-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .contact-item strong { display: block; color: var(--accent); margin-bottom: 4px; }
+    .contact-item a { color: var(--text); text-decoration: none; }
+    .footer-note { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
   </style>
 </head>
 <body>
@@ -104,6 +124,7 @@
       <p>انتخاب سریع خدمت، ثبت سفارش غیرحضوری و پیگیری لحظه‌ای وضعیت با کد رهگیری.</p>
       <div class="nav">
         <a class="btn" href="#orderSection">شروع سفارش</a>
+        <a class="btn" href="#contactFooter">راه‌های ارتباطی</a>
         <a class="btn" href="admin.html">پنل مدیریت</a>
       </div>
     </section>
@@ -127,7 +148,7 @@
           <input id="phone" required placeholder="09..." />
 
           <label for="contact">راه ارتباطی جایگزین (اختیاری)</label>
-          <input id="contact" placeholder="آیدی تلگرام یا ایتا" />
+          <input id="contact" placeholder="آیدی روبیکا یا شماره تماس" />
 
           <label for="notes">توضیحات و مدارک لازم</label>
           <textarea id="notes" rows="3" placeholder="جزئیات درخواست خود را بنویسید..."></textarea>
@@ -148,7 +169,23 @@
       </section>
     </div>
 
-    <footer>نتیار | پاسخ‌گویی در ساعات کاری</footer>
+    <footer id="contactFooter">
+      <div class="contact-grid">
+        <div class="contact-item">
+          <strong>شماره تماس</strong>
+          <a href="tel:09930096159">09930096159</a>
+        </div>
+        <div class="contact-item">
+          <strong>روبیکا (رسمی)</strong>
+          <a href="https://rubika.ir/netyarofficial" target="_blank" rel="noopener">@netyarofficial</a>
+        </div>
+        <div class="contact-item">
+          <strong>ساعات پاسخ‌گویی</strong>
+          <span>همه‌روزه ۹ تا ۲۲</span>
+        </div>
+      </div>
+      <p class="footer-note">نتیار | پشتیبانی مستقیم و ثبت سریع سفارش</p>
+    </footer>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -246,7 +283,10 @@
         return;
       }
       orderForm.reset();
-      showMsg(orderMsg, `سفارش ثبت شد. کد پیگیری شما: <strong>${trackingCode}</strong> <button type="button" class="btn" onclick="navigator.clipboard?.writeText('${trackingCode}')">کپی</button>`);
+      showMsg(
+        orderMsg,
+        `سفارش ثبت شد. کد پیگیری شما: <strong>${trackingCode}</strong> <button type="button" class="btn" onclick="navigator.clipboard?.writeText('${trackingCode}')">کپی</button>`
+      );
     });
 
     trackForm.addEventListener("submit", async (e) => {
