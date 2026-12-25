@@ -3,85 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پنل مدیریت نت یار</title>
+  <title>پنل مدیریت نتیار</title>
   <style>
-    body {
-      font-family: Tahoma, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      margin: 0;
-      padding: 20px;
-    }
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .top a {
-      color: #38bdf8;
-      text-decoration: none;
-    }
-    .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    input, textarea, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      margin-top: 8px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      font-family: inherit;
-    }
-    input, textarea {
-      background: #0f172a;
-      color: #f8fafc;
-    }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .msg {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      display: none;
-    }
-    .err {
-      background: #7f1d1d;
-      color: #fef2f2;
-    }
-    .ok {
-      background: #14532d;
-      color: #f0fdf4;
-    }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-    th, td {
-      border: 1px solid #334155;
-      padding: 8px;
-      text-align: right;
-      font-size: 13px;
-    }
+    body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+    .top a { color: #38bdf8; text-decoration: none; }
+    .card { background: #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    input, textarea, select, button { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; font-family: inherit; }
+    input, textarea, select { background: #0f172a; color: #f8fafc; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    .btn-del { background: #dc2626; padding: 6px 10px; margin-top: 0; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; }
+    .err { background: #7f1d1d; color: #fef2f2; }
+    .ok { background: #14532d; color: #f0fdf4; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px; text-align: right; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -146,6 +84,8 @@
     const loginBox = document.getElementById("loginBox");
     const panelBox = document.getElementById("panelBox");
     const loginMsg = document.getElementById("loginMsg");
+    const serviceForm = document.getElementById("serviceForm");
+    const srvMsg = document.getElementById("srvMsg");
 
     function showMsg(el, text, isErr = false) {
       el.textContent = text;
@@ -155,30 +95,37 @@
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
 
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = passInput.value.trim();
-
-      if (val !== ADMIN_PASS) {
+      if (passInput.value.trim() !== ADMIN_PASS) {
         showMsg(loginMsg, "رمز اشتباه است.", true);
         return;
       }
-
-      loginMsg.textContent = "";
       loginMsg.style.display = "none";
       loginBox.style.display = "none";
       panelBox.style.display = "block";
+      loadServices();
+      loadOrders();
+    });
 
-      if (typeof loadServices === "function") loadServices();
-      if (typeof loadOrders === "function") loadOrders();
+    serviceForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("srvTitle").value.trim();
+      const price = document.getElementById("srvPrice").value.trim();
+      const description = document.getElementById("srvDesc").value.trim();
+
+      const { error } = await sb.from("services").insert([{ title, price, description }]);
+      if (error) {
+        showMsg(srvMsg, "خطا در ثبت خدمت: " + error.message, true);
+        return;
+      }
+      serviceForm.reset();
+      showMsg(srvMsg, "خدمت ثبت شد.", false);
+      loadServices();
     });
 
     async function loadServices() {
@@ -188,26 +135,58 @@
 
     async function loadOrders() {
       const tbody = document.getElementById("ordersBody");
-      const { data, error } = await sb.from("orders").select("*");
+      const { data, error } = await sb.from("orders").select("*").order("id", { ascending: false });
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="7">خطا در دریافت سفارش‌ها</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">خطا: ${escapeHtml(error.message)}</td></tr>`;
         return;
       }
       if (!data || !data.length) {
         tbody.innerHTML = `<tr><td colspan="7">سفارشی ثبت نشده است.</td></tr>`;
         return;
       }
-      tbody.innerHTML = data.map((o) => `
-        <tr>
-          <td>${escapeHtml(o.tracking_code ?? o.id ?? "-")}</td>
-          <td>${escapeHtml(o.service_title ?? "-")}</td>
-          <td>${escapeHtml(o.customer_name ?? "-")}</td>
-          <td>${escapeHtml(o.phone ?? "-")}</td>
-          <td>${escapeHtml(o.notes ?? "-")}</td>
-          <td>${escapeHtml(o.status ?? "-")}</td>
-          <td>-</td>
-        </tr>
-      `).join("");
+
+      const statuses = ["در حال انتظار", "در حال بررسی", "تایید شد", "به پایان رسید"];
+      tbody.innerHTML = data.map((o) => {
+        const current = o.status || "در حال انتظار";
+        const options = statuses.map((s) =>
+          `<option value="${escapeHtml(s)}" ${s === current ? "selected" : ""}>${escapeHtml(s)}</option>`
+        ).join("");
+
+        return `
+          <tr>
+            <td>${escapeHtml(o.tracking_code ?? o.id ?? "-")}</td>
+            <td>${escapeHtml(o.service_title ?? "-")}</td>
+            <td>${escapeHtml(o.customer_name ?? "-")}</td>
+            <td>${escapeHtml(o.phone ?? "-")}</td>
+            <td>${escapeHtml(o.notes ?? "-")}</td>
+            <td>
+              <select onchange="updateOrderStatus('${escapeHtml(o.id)}', this.value)">${options}</select>
+            </td>
+            <td>
+              <button type="button" class="btn-del" onclick="deleteOrder('${escapeHtml(o.id)}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateOrderStatus(id, status) {
+      const { error } = await sb.from("orders").update({ status }).eq("id", id);
+      if (error) {
+        alert("خطا در تغییر وضعیت: " + error.message);
+        return;
+      }
+      loadOrders();
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm("این سفارش حذف شود؟")) return;
+      const { error } = await sb.from("orders").delete().eq("id", id);
+      if (error) {
+        alert("خطا در حذف سفارش: " + error.message);
+        return;
+      }
+      loadOrders();
     }
   </script>
 </body>
