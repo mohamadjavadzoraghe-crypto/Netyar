@@ -63,6 +63,30 @@
     .srv-cat { font-size: 11px; color: var(--accent); }
     .srv-title { font-weight: bold; font-size: 16px; }
     .srv-price { color: var(--accent-2); font-size: 13px; }
+    .sub-section {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; margin-bottom: 24px;
+    }
+    .sub-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+    .sub-head h2 { margin: 0; font-size: 20px; }
+    .sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sub-features {
+      margin: 0 0 18px; padding-right: 18px; color: var(--muted); font-size: 14px;
+    }
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    }
+    .plan {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .plan.featured { border-color: var(--accent); }
+    .plan-title { font-size: 17px; font-weight: bold; }
+    .plan-price { font-size: 20px; font-weight: bold; color: var(--accent-2); }
+    .plan-desc { font-size: 13px; color: var(--muted); flex: 1; }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .box {
       background: var(--card); border: 1px solid var(--border);
@@ -114,6 +138,7 @@
       <div class="brand">نتیار</div>
       <nav class="nav">
         <a class="btn" href="#servicesSection">خدمات</a>
+        <a class="btn" href="#subscriptionSection">خرید اشتراک</a>
         <a class="btn" href="#trackSection">پیگیری سفارش</a>
         <a class="btn primary" href="#orderSection">ثبت سفارش</a>
       </nav>
@@ -121,8 +146,9 @@
 
     <section class="hero">
       <h1>خدمات اینترنتی و کافی‌نت آنلاین</h1>
-      <p>انتخاب سریع خدمت، ثبت سفارش غیرحضوری و پیگیری لحظه‌ای وضعیت با کد رهگیری.</p>
+      <p>انتخاب سریع خدمت، خرید اشتراک خدمات، ثبت سفارش غیرحضوری و پیگیری لحظه‌ای وضعیت.</p>
       <div class="nav">
+        <a class="btn primary" href="#subscriptionSection">خرید اشتراک خدمات</a>
         <a class="btn" href="#orderSection">شروع سفارش</a>
         <a class="btn" href="#contactFooter">راه‌های ارتباطی</a>
         <a class="btn" href="admin.html">پنل مدیریت</a>
@@ -134,11 +160,47 @@
       <div class="grid" id="servicesList">در حال بارگذاری خدمات...</div>
     </section>
 
+    <section class="sub-section" id="subscriptionSection">
+      <div class="sub-head">
+        <h2>خرید اشتراک خدمات</h2>
+        <div class="sub-actions">
+          <span class="srv-price">فعال‌سازی سریع پس از ثبت درخواست</span>
+          <a class="btn" href="https://rubika.ir/netyarofficial" target="_blank" rel="noopener">روبیکا @netyarofficial</a>
+        </div>
+      </div>
+      <ul class="sub-features">
+        <li>تمامی خدمات از جمله سرویس مزاحم برای شما ۲۴ ساعته فعال است.</li>
+        <li>ارسال تماس و پیامک با سرعت ۱۱ برابر انجام می‌شود.</li>
+      </ul>
+      <div class="plans-grid">
+        <div class="plan">
+          <div class="plan-title">اشتراک ۱ ماهه</div>
+          <div class="plan-price">۱۱۰ تومان</div>
+          <div class="plan-desc">دسترسی ۲۴ ساعته به تمام خدمات و ارسال تماس و پیامک با سرعت ۱۱ برابر.</div>
+          <button type="button" class="btn primary" onclick="pickSubscription('اشتراک ۱ ماهه (۱۱۰ تومان)')">خرید اشتراک ۱ ماهه</button>
+        </div>
+
+        <div class="plan featured">
+          <div class="plan-title">اشتراک ۳ ماهه</div>
+          <div class="plan-price">۲۱۰ تومان</div>
+          <div class="plan-desc">دسترسی ۲۴ ساعته به تمام خدمات و ارسال تماس و پیامک با سرعت ۱۱ برابر.</div>
+          <button type="button" class="btn primary" onclick="pickSubscription('اشتراک ۳ ماهه (۲۱۰ تومان)')">خرید اشتراک ۳ ماهه</button>
+        </div>
+
+        <div class="plan">
+          <div class="plan-title">اشتراک ۶ ماهه</div>
+          <div class="plan-price">۴۲۰ تومان</div>
+          <div class="plan-desc">دسترسی ۲۴ ساعته به تمام خدمات و ارسال تماس و پیامک با سرعت ۱۱ برابر.</div>
+          <button type="button" class="btn primary" onclick="pickSubscription('اشتراک ۶ ماهه (۴۲۰ تومان)')">خرید اشتراک ۶ ماهه</button>
+        </div>
+      </div>
+    </section>
+
     <div class="two-col">
       <section class="box" id="orderSection">
         <h2>ثبت سفارش</h2>
         <form id="orderForm">
-          <label for="srvSelect">انتخاب خدمت</label>
+          <label for="srvSelect">انتخاب خدمت یا اشتراک</label>
           <select id="srvSelect" required></select>
 
           <label for="customerName">نام و نام خانوادگی</label>
@@ -211,6 +273,20 @@
       el.innerHTML = text;
     }
 
+    function syncSelectOptions() {
+      const plans = [
+        "اشتراک ۱ ماهه (۱۱۰ تومان)",
+        "اشتراک ۳ ماهه (۲۱۰ تومان)",
+        "اشتراک ۶ ماهه (۴۲۰ تومان)"
+      ];
+      const serviceOptions = allServices.map(s => `<option value="${s.title}">${s.title}</option>`).join("");
+      const planOptions = plans.map(p => `<option value="${p}">${p}</option>`).join("");
+      srvSelect.innerHTML = `
+        ${serviceOptions ? `<optgroup label="خدمات">${serviceOptions}</optgroup>` : ""}
+        <optgroup label="اشتراک خدمات">${planOptions}</optgroup>
+      `;
+    }
+
     function renderCategories() {
       const cats = ["همه", ...new Set(allServices.map(s => s.category || "عمومی"))];
       catBar.innerHTML = cats.map(c =>
@@ -252,14 +328,20 @@
       document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
     };
 
+    window.pickSubscription = function(planLabel) {
+      srvSelect.value = planLabel;
+      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
+    };
+
     async function loadServices() {
       const { data, error } = await sb.from("services").select("*").order("id", { ascending: true });
       if (error) {
         servicesList.innerHTML = `<div class="box">خطا در دریافت خدمات.</div>`;
+        syncSelectOptions();
         return;
       }
       allServices = data || [];
-      srvSelect.innerHTML = allServices.map(s => `<option value="${s.title}">${s.title}</option>`).join("");
+      syncSelectOptions();
       renderCategories();
       renderServices();
     }
