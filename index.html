@@ -3,53 +3,152 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نتیار | خدمات و سفارش</title>
+  <title>نتیار | خدمات اینترنتی و کافی‌نت آنلاین</title>
   <style>
-    body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
-    .top a { color: #38bdf8; text-decoration: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 18px; }
-    .price { color: #38bdf8; font-weight: bold; margin: 6px 0; }
-    input, select, textarea, button { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; font-family: inherit; }
-    input, select, textarea { background: #0f172a; color: #f8fafc; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
-    .msg { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; }
-    .err { background: #7f1d1d; color: #fef2f2; }
-    .ok { background: #14532d; color: #f0fdf4; }
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      justify-content: space-between; align-items: center;
+      padding: 14px 18px; border: 1px solid var(--border);
+      border-radius: 16px; background: var(--card); margin-bottom: 20px;
+    }
+    .brand { font-size: 20px; font-weight: bold; }
+    .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); text-decoration: none;
+      cursor: pointer; font-family: inherit; font-size: 13px;
+    }
+    .btn.primary { background: var(--accent); color: #06121f; border: none; font-weight: bold; }
+    .hero {
+      padding: 24px; border-radius: 18px; border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(17,24,39,0.95));
+      margin-bottom: 24px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 24px; }
+    .hero p { margin: 0 0 16px; color: var(--muted); }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .cat-btn {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer; font-family: inherit;
+    }
+    .cat-btn.active { background: var(--accent); color: #06121f; border-color: transparent; font-weight: bold; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px; margin-bottom: 28px;
+    }
+    .srv {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .srv-cat { font-size: 11px; color: var(--accent); }
+    .srv-title { font-weight: bold; font-size: 16px; }
+    .srv-price { color: var(--accent-2); font-size: 13px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .box h2 { margin: 0 0 14px; font-size: 18px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-family: inherit;
+    }
+    .msg {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
+      display: none; word-break: break-word;
+    }
+    .msg.err {
+      background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35);
+    }
+    footer {
+      margin-top: 28px; text-align: center; color: var(--muted); font-size: 13px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top">
-      <h1>نتیار</h1>
-      <a href="./admin.html">پنل مدیریت</a>
+    <header>
+      <div class="brand">نتیار</div>
+      <nav class="nav">
+        <a class="btn" href="#servicesSection">خدمات</a>
+        <a class="btn" href="#trackSection">پیگیری سفارش</a>
+        <a class="btn primary" href="#orderSection">ثبت سفارش</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>خدمات اینترنتی و کافی‌نت آنلاین</h1>
+      <p>انتخاب سریع خدمت، ثبت سفارش غیرحضوری و پیگیری لحظه‌ای وضعیت با کد رهگیری.</p>
+      <div class="nav">
+        <a class="btn" href="#orderSection">شروع سفارش</a>
+        <a class="btn" href="admin.html">پنل مدیریت</a>
+      </div>
+    </section>
+
+    <section id="servicesSection">
+      <div class="cats" id="catBar"></div>
+      <div class="grid" id="servicesList">در حال بارگذاری خدمات...</div>
+    </section>
+
+    <div class="two-col">
+      <section class="box" id="orderSection">
+        <h2>ثبت سفارش</h2>
+        <form id="orderForm">
+          <label for="srvSelect">انتخاب خدمت</label>
+          <select id="srvSelect" required></select>
+
+          <label for="customerName">نام و نام خانوادگی</label>
+          <input id="customerName" required placeholder="مثلاً علی رضایی" />
+
+          <label for="phone">شماره همراه</label>
+          <input id="phone" required placeholder="09..." />
+
+          <label for="contact">راه ارتباطی جایگزین (اختیاری)</label>
+          <input id="contact" placeholder="آیدی تلگرام یا ایتا" />
+
+          <label for="notes">توضیحات و مدارک لازم</label>
+          <textarea id="notes" rows="3" placeholder="جزئیات درخواست خود را بنویسید..."></textarea>
+
+          <button class="btn primary" type="submit" style="width:100%;margin-top:14px;">ثبت سفارش</button>
+        </form>
+        <div id="orderMsg" class="msg"></div>
+      </section>
+
+      <section class="box" id="trackSection">
+        <h2>پیگیری سفارش</h2>
+        <form id="trackForm">
+          <label for="trackInput">کد پیگیری</label>
+          <input id="trackInput" required placeholder="مثلاً NY-123456" />
+          <button class="btn" type="submit" style="width:100%;margin-top:14px;">بررسی وضعیت</button>
+        </form>
+        <div id="trackMsg" class="msg"></div>
+      </section>
     </div>
 
-    <h2>خدمات ما</h2>
-    <div id="servicesList" class="grid">در حال بارگذاری خدمات...</div>
-
-    <div class="card">
-      <h2>ثبت سفارش جدید</h2>
-      <form id="orderForm">
-        <select id="srvSelect" required></select>
-        <input id="customerName" placeholder="نام و نام خانوادگی" required />
-        <input id="phoneInput" placeholder="شماره تماس" required />
-        <textarea id="notesInput" rows="3" placeholder="توضیحات سفارش"></textarea>
-        <button type="submit">ارسال سفارش</button>
-      </form>
-      <div id="orderMsg" class="msg"></div>
-    </div>
-
-    <div class="card">
-      <h2>پیگیری سفارش</h2>
-      <form id="trackForm">
-        <input id="trackInput" placeholder="کد پیگیری (مثلاً NY-123456)" required />
-        <button type="submit">بررسی وضعیت</button>
-      </form>
-      <div id="trackMsg" class="msg"></div>
-    </div>
+    <footer>نتیار | پاسخ‌گویی در ساعات کاری</footer>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -58,6 +157,7 @@
     const SUPABASE_KEY = "sb_publishable_HDCpllGHZ7Tjf6bvzYlpOw_n9w706iQ";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const catBar = document.getElementById("catBar");
     const servicesList = document.getElementById("servicesList");
     const srvSelect = document.getElementById("srvSelect");
     const orderForm = document.getElementById("orderForm");
@@ -65,39 +165,66 @@
     const trackForm = document.getElementById("trackForm");
     const trackMsg = document.getElementById("trackMsg");
 
-    function showBox(el, text, isErr = false) {
-      el.textContent = text;
-      el.className = isErr ? "msg err" : "msg ok";
+    let allServices = [];
+    let activeCategory = "همه";
+
+    function showMsg(el, text, isErr = false) {
       el.style.display = "block";
+      el.className = isErr ? "msg err" : "msg";
+      el.innerHTML = text;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function renderCategories() {
+      const cats = ["همه", ...new Set(allServices.map(s => s.category || "عمومی"))];
+      catBar.innerHTML = cats.map(c =>
+        `<button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      catBar.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderServices();
+        });
+      });
     }
 
-    async function loadServices() {
-      const { data, error } = await sb.from("services").select("*").order("id", { ascending: false });
-      if (error) {
-        servicesList.innerHTML = `<div class="card">خطا در دریافت خدمات: ${escapeHtml(error.message)}</div>`;
+    function renderServices() {
+      const list = activeCategory === "همه"
+        ? allServices
+        : allServices.filter(s => (s.category || "عمومی") === activeCategory);
+
+      if (!list.length) {
+        servicesList.innerHTML = `<div class="box">خدمتی در این دسته ثبت نشده است.</div>`;
         return;
       }
-      if (!data || !data.length) {
-        servicesList.innerHTML = `<div class="card">هنوز خدمتی ثبت نشده است.</div>`;
-        srvSelect.innerHTML = `<option value="سفارش عمومی">سفارش عمومی</option>`;
-        return;
-      }
-      servicesList.innerHTML = data.map((s) => `
-        <div class="card">
-          <h3>${escapeHtml(s.title ?? "")}</h3>
-          <div class="price">${escapeHtml(s.price ?? "")}</div>
-          <p>${escapeHtml(s.description ?? "")}</p>
+
+      servicesList.innerHTML = list.map(s => `
+        <div class="srv">
+          <div>
+            <div class="srv-cat">${s.category || "عمومی"}</div>
+            <div class="srv-title">${s.title}</div>
+            <div class="srv-price">${s.price ? s.price : "توافقی"}</div>
+          </div>
+          <button type="button" class="btn" onclick="pickService('${s.title.replace(/'/g, "\\'")}')">انتخاب خدمت</button>
         </div>
       `).join("");
-      srvSelect.innerHTML = data.map((s) =>
-        `<option value="${escapeHtml(s.title ?? "")}">${escapeHtml(s.title ?? "")}</option>`
-      ).join("");
+    }
+
+    window.pickService = function(title) {
+      srvSelect.value = title;
+      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
+    };
+
+    async function loadServices() {
+      const { data, error } = await sb.from("services").select("*").order("id", { ascending: true });
+      if (error) {
+        servicesList.innerHTML = `<div class="box">خطا در دریافت خدمات.</div>`;
+        return;
+      }
+      allServices = data || [];
+      srvSelect.innerHTML = allServices.map(s => `<option value="${s.title}">${s.title}</option>`).join("");
+      renderCategories();
+      renderServices();
     }
 
     orderForm.addEventListener("submit", async (e) => {
@@ -107,33 +234,30 @@
         tracking_code: trackingCode,
         service_title: srvSelect.value,
         customer_name: document.getElementById("customerName").value.trim(),
-        phone: document.getElementById("phoneInput").value.trim(),
-        notes: document.getElementById("notesInput").value.trim(),
-        status: "در حال انتظار"
+        phone: document.getElementById("phone").value.trim(),
+        contact: document.getElementById("contact").value.trim() || null,
+        notes: document.getElementById("notes").value.trim() || null,
+        status: "در انتظار بررسی"
       };
-      const { error } = await sb.from("orders").insert([payload]);
+
+      const { error } = await sb.from("orders").insert(payload);
       if (error) {
-        showBox(orderMsg, "خطا در ثبت سفارش: " + error.message, true);
+        showMsg(orderMsg, "ثبت سفارش انجام نشد: " + error.message, true);
         return;
       }
       orderForm.reset();
-      showBox(orderMsg, "سفارش ثبت شد. کد پیگیری: " + trackingCode, false);
+      showMsg(orderMsg, `سفارش ثبت شد. کد پیگیری شما: <strong>${trackingCode}</strong> <button type="button" class="btn" onclick="navigator.clipboard?.writeText('${trackingCode}')">کپی</button>`);
     });
 
     trackForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const code = document.getElementById("trackInput").value.trim();
-      const { data, error } = await sb
-        .from("orders")
-        .select("tracking_code, service_title, status")
-        .eq("tracking_code", code)
-        .maybeSingle();
-
+      const { data, error } = await sb.from("orders").select("tracking_code,service_title,status").eq("tracking_code", code).maybeSingle();
       if (error || !data) {
-        showBox(trackMsg, "سفارشی با این کد پیگیری پیدا نشد.", true);
+        showMsg(trackMsg, "سفارشی با این کد پیدا نشد.", true);
         return;
       }
-      showBox(trackMsg, `خدمت: ${data.service_title || "-"} | وضعیت: ${data.status || "در حال انتظار"}`, false);
+      showMsg(trackMsg, `خدمت: <strong>${data.service_title}</strong><br>وضعیت: <strong>${data.status}</strong>`);
     });
 
     loadServices();
