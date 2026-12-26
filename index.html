@@ -388,6 +388,18 @@
       }
       showMsg(trackMsg, `خدمت: <strong>${data.service_title}</strong><br>وضعیت: <strong>${data.status}</strong>`);
     });
+const LOCKED_SERVICES = ["امنیت سایبری", "سرویس مزاحم"];
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button, a");
+  if (!btn || !/انتخاب خدمت/.test(btn.textContent || "")) return;
+  const card = btn.closest("article, .card, .service-card, .item, div");
+  const text = card ? card.textContent : "";
+  if (LOCKED_SERVICES.some((name) => text.includes(name))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    alert("برای استفاده از این خدمت نیاز به خرید اشتراک میباشد");
+  }
+}, true);
 
     loadServices();
   </script>
