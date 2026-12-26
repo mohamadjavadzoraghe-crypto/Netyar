@@ -62,7 +62,26 @@
     }
     .srv-cat { font-size: 11px; color: var(--accent); }
     .srv-title { font-weight: bold; font-size: 16px; }
+    .srv-desc { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .srv-price { color: var(--accent-2); font-size: 13px; }
+    .guide-box {
+      background: var(--card);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 0 0 22px;
+      line-height: 1.85;
+    }
+    .guide-warn { color: #fcd34d; font-weight: bold; margin: 0 0 10px; }
+    .guide-box h2 { margin: 0 0 8px; font-size: 16px; }
+    .guide-box ol { margin: 0 0 12px; padding-right: 20px; color: var(--text); font-size: 14px; }
+    .guide-note {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .box {
       background: var(--card); border: 1px solid var(--border);
@@ -169,6 +188,20 @@
     <section id="servicesSection">
       <div class="cats" id="catBar"></div>
       <div class="grid" id="servicesList">در حال بارگذاری خدمات...</div>
+    </section>
+
+    <section class="guide-box" id="serviceGuide">
+      <p class="guide-warn">هر گونه استفاده نادرست از خدمات بر عهده خودتان میباشد</p>
+      <h2>آموزش استفاده سرویس های مزاحم</h2>
+      <ol>
+        <li>سرویس خودتان را انتخاب میکنید</li>
+        <li>نام و نام خانوادگی خودتان را اضافه کنید</li>
+        <li>شماره تلفن خودتان را حتما در قسمت شماره همراه بزارید</li>
+        <li>در قسمت توضیحات و مدارک لازم شماره تلفن شخص مورد نظر را وارد کنید</li>
+      </ol>
+      <p class="guide-note">
+        دقت کنید برای اینکه پیامک و کد هنگی وارد گوشی طرف مقابل بشه حتما در قسمت توضیحات و مدارک شماره تلفن شخص مورد نظر را وارد کنید تا کد هنگی و پیامک وارد سیمکارت و گوشیش بشه
+      </p>
     </section>
 
     <div class="two-col">
@@ -285,14 +318,23 @@
       el.innerHTML = text;
     }
 
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
     function syncSelectOptions() {
       const plans = [
         "اشتراک ۱ ماهه (۱۱۰ تومان)",
         "اشتراک ۳ ماهه (۲۱۰ تومان)",
         "اشتراک ۶ ماهه (۴۲۰ تومان)"
       ];
-      const serviceOptions = allServices.map(s => `<option value="${s.title}">${s.title}</option>`).join("");
-      const planOptions = plans.map(p => `<option value="${p}">${p}</option>`).join("");
+      const serviceOptions = allServices
+        .filter(s => s.requires_subscription !== true)
+        .map(s => `<option value="${esc(s.title)}">${esc(s.title)}</option>`)
+        .join("");
+      const planOptions = plans.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
       srvSelect.innerHTML = `
         ${serviceOptions ? `<optgroup label="خدمات">${serviceOptions}</optgroup>` : ""}
         <optgroup label="اشتراک خدمات">${planOptions}</optgroup>
@@ -302,7 +344,7 @@
     function renderCategories() {
       const cats = ["همه", ...new Set(allServices.map(s => s.category || "عمومی"))];
       catBar.innerHTML = cats.map(c =>
-        `<button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">${c}</button>`
+        `<button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
       ).join("");
       catBar.querySelectorAll(".cat-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -323,19 +365,32 @@
         return;
       }
 
-      servicesList.innerHTML = list.map(s => `
-        <div class="srv">
-          <div>
-            <div class="srv-cat">${s.category || "عمومی"}</div>
-            <div class="srv-title">${s.title}</div>
-            <div class="srv-price">${s.price ? s.price : "توافقی"}</div>
+      servicesList.innerHTML = list.map(s => {
+        const isSub = s.requires_subscription === true;
+        const priceLabel = s.price ? esc(s.price) : "توافقی";
+        const priceText = isSub ? `${priceLabel} • اشتراکی` : priceLabel;
+        const descHtml = s.description ? `<div class="srv-desc">${esc(s.description)}</div>` : "";
+        return `
+          <div class="srv" data-service-id="${esc(s.id)}">
+            <div>
+              <div class="srv-cat">${esc(s.category || "عمومی")}</div>
+              <div class="srv-title">${esc(s.title)}</div>
+              ${descHtml}
+              <div class="srv-price">${priceText}</div>
+            </div>
+            <button type="button" class="btn" onclick="pickService(${JSON.stringify(String(s.title || ""))})">انتخاب خدمت</button>
           </div>
-          <button type="button" class="btn" onclick="pickService('${s.title.replace(/'/g, "\\'")}')">انتخاب خدمت</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     window.pickService = function(title) {
+      const srv = allServices.find(s => String(s.title) === String(title));
+      if (srv && srv.requires_subscription === true) {
+        alert("برای استفاده از این خدمت نیاز به خرید اشتراک میباشد");
+        document.getElementById("subscriptionSection")?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
       srvSelect.value = title;
       document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
     };
@@ -348,6 +403,7 @@
         return;
       }
       allServices = data || [];
+      window.allServices = allServices;
       syncSelectOptions();
       renderCategories();
       renderServices();
@@ -386,92 +442,8 @@
         showMsg(trackMsg, "سفارشی با این کد پیدا نشد.", true);
         return;
       }
-      showMsg(trackMsg, `خدمت: <strong>${data.service_title}</strong><br>وضعیت: <strong>${data.status}</strong>`);
+      showMsg(trackMsg, `خدمت: <strong>${esc(data.service_title)}</strong><br>وضعیت: <strong>${esc(data.status)}</strong>`);
     });
-    (function () {
-  const MSG = "برای استفاده از این خدمت نیاز به خرید اشتراک میباشد";
-  let servicesCache = [];
-
-  async function fetchServicesSafe() {
-    try {
-      if (typeof sb !== "undefined" && sb?.from) {
-        const { data, error } = await sb.from("services").select("*");
-        if (!error && Array.isArray(data)) {
-          servicesCache = data;
-          return data;
-        }
-      }
-    } catch (_) {}
-    if (Array.isArray(window.allServices)) return (servicesCache = window.allServices);
-    if (Array.isArray(window.services)) return (servicesCache = window.services);
-    return servicesCache;
-  }
-
-  function findServiceForCard(card, list) {
-    if (!card || !Array.isArray(list) || !list.length) return null;
-    const text = (card.textContent || "").trim();
-    const id = card.dataset?.serviceId || card.getAttribute?.("data-id");
-    if (id) {
-      const byId = list.find((s) => String(s.id) === String(id));
-      if (byId) return byId;
-    }
-    return list.find((s) => s.title && text.includes(String(s.title).trim())) || null;
-  }
-
-  function syncCards(list) {
-    const cards = document.querySelectorAll("article, .card, .service-card, .item, [data-service-id]");
-    cards.forEach((card) => {
-      const srv = findServiceForCard(card, list);
-      if (!srv) return;
-
-      const isLocked = srv.requires_subscription === true || srv.is_subscription === true;
-      card.dataset.netyarLocked = isLocked ? "1" : "0";
-
-      let priceEl = card.querySelector(".netyar-price-tag");
-      if (!priceEl) {
-        priceEl = document.createElement("div");
-        priceEl.className = "netyar-price-tag";
-        priceEl.style.cssText = "margin-top:8px;font-weight:700;font-size:0.9rem;";
-        card.appendChild(priceEl);
-      }
-
-      const priceText = srv.price ? `قیمت: ${srv.price}` : "قیمت: توافقی";
-      priceEl.textContent = isLocked ? `${priceText} • اشتراکی` : priceText;
-    });
-  }
-
-  document.addEventListener(
-    "click",
-    async (e) => {
-      const btn = e.target.closest("button, a");
-      if (!btn || !/انتخاب خدمت/.test(btn.textContent || "")) return;
-
-      const card = btn.closest("article, .card, .service-card, .item, [data-service-id], div");
-      const list = servicesCache.length ? servicesCache : await fetchServicesSafe();
-      const srv = findServiceForCard(card, list);
-      const locked = card?.dataset?.netyarLocked === "1" || srv?.requires_subscription === true;
-
-      if (locked) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        alert(MSG);
-        if (typeof openSubDrawer === "function") openSubDrawer();
-      }
-    },
-    true
-  );
-
-  const origLoad = typeof window.loadServices === "function" ? window.loadServices : null;
-  if (origLoad) {
-    window.loadServices = async function (...args) {
-      const res = await origLoad.apply(this, args);
-      const list = await fetchServicesSafe();
-      syncCards(list);
-      return res;
-    };
-  }
-  fetchServicesSafe().then(syncCards);
-})();
 
     loadServices();
   </script>
