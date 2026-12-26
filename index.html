@@ -388,18 +388,80 @@
       }
       showMsg(trackMsg, `خدمت: <strong>${data.service_title}</strong><br>وضعیت: <strong>${data.status}</strong>`);
     });
-const LOCKED_SERVICES = ["امنیت سایبری", "سرویس مزاحم"];
+const ADMIN_PIN = "1387m1387";
+
+function unlockAdminMode() {
+  const pin = prompt("رمز مدیریت را وارد کنید:");
+  if (pin !== ADMIN_PIN) {
+    alert("رمز اشتباه است");
+    return false;
+  }
+  sessionStorage.setItem("netyar_admin_ok", "1");
+  return true;
+}
+
+function getLockedList() {
+  try {
+    return JSON.parse(localStorage.getItem("netyar_locked") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function setLockedServicesAdmin(list) {
+  if (sessionStorage.getItem("netyar_admin_ok") !== "1" && !unlockAdminMode()) return;
+  localStorage.setItem("netyar_locked", JSON.stringify(Array.isArray(list) ? list : []));
+  alert("لیست قفل خدمات ذخیره شد");
+}
+
+function renderServicePrices() {
+  const list = Array.isArray(window.allServices) ? window.allServices : [];
+  if (!list.length) return;
+
+  document.querySelectorAll("article, .card, .service-card, .item").forEach((card) => {
+    if (card.querySelector(".service-price")) return;
+    const srv = list.find((s) => s.title && card.textContent.includes(s.title));
+    if (!srv) return;
+
+    const p = document.createElement("div");
+    p.className = "service-price";
+    p.style.cssText = "margin-top:8px;font-weight:700;color:var(--accent-2);";
+    p.textContent = srv.price ? `قیمت: ${srv.price}` : "قیمت: توافقی";
+    card.appendChild(p);
+  });
+}
+
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button, a");
   if (!btn || !/انتخاب خدمت/.test(btn.textContent || "")) return;
+
   const card = btn.closest("article, .card, .service-card, .item, div");
   const text = card ? card.textContent : "";
-  if (LOCKED_SERVICES.some((name) => text.includes(name))) {
+  const list = Array.isArray(window.allServices) ? window.allServices : [];
+  const srv = list.find((s) => s.title && text.includes(s.title));
+  const locked = getLockedList();
+
+  const isLocked =
+    srv?.requires_subscription === true ||
+    (srv?.title && locked.includes(srv.title)) ||
+    locked.some((name) => name && text.includes(name));
+
+  if (isLocked) {
     e.preventDefault();
     e.stopImmediatePropagation();
     alert("برای استفاده از این خدمت نیاز به خرید اشتراک میباشد");
+    if (typeof openSubDrawer === "function") openSubDrawer();
   }
 }, true);
+
+const _origLoad = typeof loadServices === "function" ? loadServices : null;
+if (_origLoad) {
+  window.loadServices = async function (...args) {
+    const res = await _origLoad.apply(this, args);
+    renderServicePrices();
+    return res;
+  };
+}
 
     loadServices();
   </script>
