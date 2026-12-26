@@ -61,6 +61,12 @@
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .table-wrap { overflow-x: auto; }
     .status-note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+    }
+    .badge.free { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .badge.sub { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
     #panel { display: none; }
   </style>
 </head>
@@ -89,7 +95,12 @@
         <form id="addServiceForm" class="row">
           <input id="srvTitle" required placeholder="عنوان خدمت (مثلاً ثبت‌نام سهام عدالت)" />
           <input id="srvCategory" value="عمومی" placeholder="دسته‌بندی (مثلاً بانکی، خودرویی)" />
-          <input id="srvPrice" placeholder="قیمت یا توضیح (مثلاً توافقی یا ۱۵۰ هزار تومان)" />
+          <input id="srvPrice" placeholder="قیمت (مثلاً ۱۵۰ هزار تومان یا توافقی)" />
+          <input id="srvDesc" placeholder="توضیحات خدمت (اختیاری)" />
+          <select id="srvAccessType">
+            <option value="false">رایگان / عادی</option>
+            <option value="true">اشتراکی (نیاز به خرید اشتراک)</option>
+          </select>
           <button class="btn primary" type="submit">افزودن خدمت</button>
         </form>
         <div class="status-note" id="srvMsg"></div>
@@ -104,6 +115,8 @@
                 <th>عنوان</th>
                 <th>دسته‌بندی</th>
                 <th>قیمت</th>
+                <th>توضیحات</th>
+                <th>دسترسی</th>
                 <th>عملیات</th>
               </tr>
             </thead>
@@ -199,25 +212,33 @@
     async function loadServices() {
       const { data, error } = await sb.from("services").select("*").order("id", { ascending: true });
       if (error) {
-        servicesBody.innerHTML = `<tr><td colspan="4">خطا در بارگذاری خدمات: ${esc(error.message)}</td></tr>`;
+        servicesBody.innerHTML = `<tr><td colspan="6">خطا در بارگذاری خدمات: ${esc(error.message)}</td></tr>`;
         return;
       }
       const rows = data || [];
       if (!rows.length) {
-        servicesBody.innerHTML = `<tr><td colspan="4">خدمتی ثبت نشده است.</td></tr>`;
+        servicesBody.innerHTML = `<tr><td colspan="6">خدمتی ثبت نشده است.</td></tr>`;
         return;
       }
-      servicesBody.innerHTML = rows.map(s => `
-        <tr>
-          <td><strong>${esc(s.title)}</strong></td>
-          <td>${esc(s.category || "عمومی")}</td>
-          <td>${esc(s.price || "توافقی")}</td>
-          <td class="actions">
-            <button class="btn ok" type="button" onclick='editService(${JSON.stringify(s.id)}, ${JSON.stringify(s.title || "")}, ${JSON.stringify(s.category || "عمومی")}, ${JSON.stringify(s.price || "")})'>ویرایش</button>
-            <button class="btn err" type="button" onclick='deleteService(${JSON.stringify(s.id)})'>حذف</button>
-          </td>
-        </tr>
-      `).join("");
+      servicesBody.innerHTML = rows.map(s => {
+        const isSub = s.requires_subscription === true;
+        const badge = isSub
+          ? `<span class="badge sub">اشتراکی</span>`
+          : `<span class="badge free">رایگان</span>`;
+        return `
+          <tr>
+            <td><strong>${esc(s.title)}</strong></td>
+            <td>${esc(s.category || "عمومی")}</td>
+            <td>${esc(s.price || "توافقی")}</td>
+            <td>${esc(s.description || "-")}</td>
+            <td>${badge}</td>
+            <td class="actions">
+              <button class="btn ok" type="button" onclick='editService(${JSON.stringify(s.id)}, ${JSON.stringify(s.title || "")}, ${JSON.stringify(s.category || "عمومی")}, ${JSON.stringify(s.price || "")}, ${JSON.stringify(s.description || "")}, ${JSON.stringify(isSub)})'>ویرایش</button>
+              <button class="btn err" type="button" onclick='deleteService(${JSON.stringify(s.id)})'>حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     addServiceForm.addEventListener("submit", async (e) => {
@@ -225,31 +246,48 @@
       const title = document.getElementById("srvTitle").value.trim();
       const category = document.getElementById("srvCategory").value.trim() || "عمومی";
       const price = document.getElementById("srvPrice").value.trim() || null;
+      const description = document.getElementById("srvDesc").value.trim() || null;
+      const requires_subscription = document.getElementById("srvAccessType").value === "true";
       if (!title) return;
 
-      const { error } = await sb.from("services").insert({ title, category, price });
+      const { error } = await sb.from("services").insert({
+        title,
+        category,
+        price,
+        description,
+        requires_subscription
+      });
       if (error) {
         srvMsg.textContent = "خطا در افزودن: " + error.message;
         return;
       }
       addServiceForm.reset();
       document.getElementById("srvCategory").value = "عمومی";
+      document.getElementById("srvAccessType").value = "false";
       srvMsg.textContent = "خدمت با موفقیت اضافه شد.";
       loadServices();
     });
 
-    window.editService = async function(id, oldTitle, oldCat, oldPrice) {
+    window.editService = async function(id, oldTitle, oldCat, oldPrice, oldDesc, oldSub) {
       const title = prompt("عنوان جدید خدمت:", oldTitle);
       if (title === null) return;
       const category = prompt("دسته‌بندی جدید:", oldCat);
       if (category === null) return;
       const price = prompt("قیمت جدید (خالی = توافقی):", oldPrice);
       if (price === null) return;
+      const description = prompt("توضیحات جدید (خالی = بدون توضیح):", oldDesc);
+      if (description === null) return;
+      const subAnswer = prompt("آیا اشتراکی باشد؟ (بله / خیر):", oldSub ? "بله" : "خیر");
+      if (subAnswer === null) return;
+
+      const requires_subscription = /^(بله|yes|true|1)$/i.test(subAnswer.trim());
 
       const { error } = await sb.from("services").update({
         title: title.trim() || oldTitle,
         category: category.trim() || "عمومی",
-        price: price.trim() || null
+        price: price.trim() || null,
+        description: description.trim() || null,
+        requires_subscription
       }).eq("id", id);
 
       if (error) {
