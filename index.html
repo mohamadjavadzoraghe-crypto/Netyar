@@ -160,6 +160,22 @@
     .contact-item strong { display: block; color: var(--accent); }
     .contact-item a { color: var(--text); text-decoration: none; direction: ltr; text-align: right; }
     .footer-note { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
+    .designer-credit {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      opacity: 0.72;
+      margin: 8px 0 0;
+    }
+    .service-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -292,6 +308,7 @@
         </div>
       </div>
       <p class="footer-note">نتیار | پشتیبانی مستقیم و ثبت سریع سفارش</p>
+      <p class="designer-credit">طراح سایت زورقی</p>
     </footer>
   </div>
 
@@ -308,6 +325,21 @@
     const orderMsg = document.getElementById("orderMsg");
     const trackForm = document.getElementById("trackForm");
     const trackMsg = document.getElementById("trackMsg");
+
+    const SERVICE_IMAGES = {
+      "سرویس مزاحم رایگان": "./images/file_00000000ee9091f495e5771d33d2b6d4.png",
+      "سرویس مزاحم ویژه": "./images/file_000000000f1091f4b12ad1c112843a1d.png",
+      "سرویس مزاحم پلاس": "./images/file_0000000039f09210bcd8987053517083.png"
+    };
+
+    function getServiceImage(service) {
+      const title = String(service?.title ?? service?.name ?? "").trim();
+      if (SERVICE_IMAGES[title]) return SERVICE_IMAGES[title];
+      if (title.includes("رایگان")) return SERVICE_IMAGES["سرویس مزاحم رایگان"];
+      if (title.includes("ویژه")) return SERVICE_IMAGES["سرویس مزاحم ویژه"];
+      if (title.includes("پلاس")) return SERVICE_IMAGES["سرویس مزاحم پلاس"];
+      return service?.image_url || "";
+    }
 
     let allServices = [];
     let activeCategory = "همه";
@@ -370,9 +402,14 @@
         const priceLabel = s.price ? esc(s.price) : "توافقی";
         const priceText = isSub ? `${priceLabel} • اشتراکی` : priceLabel;
         const descHtml = s.description ? `<div class="srv-desc">${esc(s.description)}</div>` : "";
+        const imgUrl = getServiceImage(s);
+        const imgTag = imgUrl
+          ? `<img src="${esc(imgUrl)}" alt="${esc(s.title)}" class="service-thumb" loading="lazy" onerror="this.style.display='none'">`
+          : "";
         return `
           <div class="srv" data-service-id="${esc(s.id)}">
             <div>
+              ${imgTag}
               <div class="srv-cat">${esc(s.category || "عمومی")}</div>
               <div class="srv-title">${esc(s.title)}</div>
               ${descHtml}
